@@ -1,0 +1,156 @@
+---
+name: post-to-non-plus
+description: Post new work to Non Plus (nonplusmagazine.com) - a poem, essay, story, review, several poems as one piece, or a Bandcamp track - and add new authors to the Directory. Use whenever someone asks to add, publish, post, upload, fix, retitle or take down a piece on Non Plus, or to add a person or artist to the collective. Covers the file format, the author-alphabetical Work list, the Directory, and the git rules that keep everyone else's work safe.
+---
+
+# Posting to Non Plus
+
+Everything here is how the editors want new work added. Follow it to the letter, even if the person asking
+doesn't mention it: most people posting are not technical, so **you** are the one who keeps the site
+consistent. When a request conflicts with a rule below, say so plainly and ask before doing it.
+
+The human-readable version of these rules is `POSTING.md` at the repo root. If you change a convention,
+change it in both places.
+
+## 0. Before touching anything
+
+1. `git pull` (always; others post through their own Claude sessions at any hour).
+2. Look at what's already there: `ls content/archive/` and the `directory` / `people` lists in `config.json`.
+3. Never change or remove anyone else's work: their files in `content/`, their lines in `config.json`, or
+   anything they added to the code. If something of theirs looks wrong, tell the person you're helping and
+   leave it alone. The only exception is an explicit request to change *that specific* thing.
+
+Posting work should only ever touch:
+- one new file in `content/archive/` per piece,
+- `config.json`, only to add a new author,
+- `static/images/`, only for a Bandcamp cover.
+
+If the piece seems to need anything else (`build.py`, `templates/`, `static/*.js`, CSS, a video, an embed, a
+new layout), stop and tell them to ask John first. Don't paste work into templates or code.
+
+## 1. Is the author in the Directory?
+
+The author's name has to match the Directory **exactly** (same spelling, capitals and punctuation:
+`Desiring Machines`, `Nathan Johnson`, `CO/WA`, `~tgt`, `fold0971`). That's how the site credits the piece and
+gives it the author's colour. Check `people` in `config.json`; if they're already listed, use that name as
+written and that site as their link. Don't invent a variant ("Nate Johnson", "John Coyle" for Desiring
+Machines, and so on).
+
+### Adding a new author
+
+Ask, if you weren't told:
+- **The name exactly as it should appear.** People sometimes publish under a pen name or handle (e.g.
+  `Desiring Machines`, `~tgt`, `Mephisto`). Use whatever they give, exactly.
+- **Their personal website, if they have one.** It's strongly preferred: their own site, blog or portfolio.
+  For a musician on Bandcamp, use their artist page's `/music` address (`name.bandcamp.com/music`), which
+  lists everything they've released. Don't link to a single track or album, and not to a social-media
+  profile if they have a site. If they really have none, ask what the name should link to; don't leave it
+  out and don't make one up.
+
+Then add **two** entries to `config.json`, both keyed by the same address written **without** `https://`:
+
+```json
+"directory": [ ..., "fold0971.bandcamp.com/music" ],
+"people":    { ..., "fold0971.bandcamp.com/music": "fold0971" }
+```
+
+Add them at the end of each list. **Don't reorder anything by hand**: the build sorts the Directory and the
+Work list itself, and the editors don't want the file rearranged. Leave the `colours` block alone; the
+Directory gradient handles new authors' colours.
+
+## 2. The author-alphabetical order (what the site does, so you can check it)
+
+- **The Work list** is ordered by **author**, then by **title** within each author, with a little space
+  between one author's works and the next's.
+- **The Directory** is ordered by name the same way (by first name / first word as written, not last name).
+- In both, case is ignored, and **a leading mark is ignored**: `~tgt` sorts as `tgt`, `"*Spider*" (1996)…`
+  sorts as `Spider…`.
+- Each author's colour comes from their place in the Directory (palest first, deepest last). Their name,
+  their titles and their byline share it.
+- **Featured** pieces never appear in the Work list; they're in the flow and at `?read=featured` only.
+
+All of this comes from `build.py` and `static/hurricane-2.js`. You never need to edit them to place a piece;
+just get the author name right. After building, check the piece landed under its author where you expect.
+
+## 3. The piece: one file in `content/archive/`
+
+Name: `YYYY-MM-DD-slug.txt`, UTF-8.
+- **Date**: when it was written or first published (for Bandcamp: the track's release date on its page).
+- **Slug**: the title in lower case, words joined by hyphens, punctuation and accents dropped
+  (`I don't think there will be a second date` → `i-dont-think-there-will-be-a-second-date`). It becomes the
+  address `nonplusmagazine.com/?read=<slug>`, so it must be unique.
+- Never start the name with `_` (that marks an example, left off the site).
+
+### Header
+
+```
+<prose>                       ← only for prose / several poems / music; nothing for a single poem
+Title of the Piece
+author: Nathan Johnson
+link: https://naterthought.com
+<subtitle>optional italic line</subtitle>
+
+The text starts after exactly one blank line.
+```
+
+- **Title**: first line (after the kind line, if any). Keep the author's own capitalisation (lower-case
+  titles stay lower case). `*italics*` are allowed in it. **No emoji**: strip any from the title.
+- **Don't repeat the title** at the top of the text (e.g. as a bold first line); it's already the heading.
+- `author:` exactly as in the Directory.
+- `link:` is `https://` + that author's Directory address, always the same one for every piece by them.
+- `<subtitle>` is optional, e.g. `Originally published on Substack: [title](https://…)` for a reprint.
+- `date:` is optional and overrides the date in the file name.
+
+### Kinds of piece
+
+- **Poem** (default, no kind line): lines and indentation kept exactly. Leading spaces indent. A line starting
+  with `|` is centred. `<annotation>…</annotation>` puts a note at the right; `<note>…</note>` sets a note
+  flush left (e.g. a closing italic note). Never hard-wrap long lines to fit a screen; the site wraps them.
+- **Prose** (`<prose>`): essays, stories, reviews. Blank lines separate paragraphs; a block of lines between
+  `"""` lines is a block quote; `<poem>…</poem>` for quoted verse.
+- **Several poems as one piece** (`<poems>`): each begins `<title>…</title>`, optionally `<date>…</date>`.
+- **Bandcamp track** (`<music>`): no body. After `author:` and `link:` (the artist's `/music` page), give
+  `url:` (the track page), `album:` (its album page), `bandcamp:` (the number after `track=` in Bandcamp's
+  Share / Embed code) and `art:` (the cover, saved as `static/images/<artist>-<track-slug>.jpg`, the large
+  version, about 700px square or smaller). End the header with one blank line. If the cover later changes on
+  Bandcamp, replace that image.
+
+### Inside the text
+
+`*italics*`, `**bold**`, `[words](https://…)` links (only `https://` and `mailto:`), footnotes as `[^1]` with
+`[^1]: the note` paragraphs at the very end, `<epigraph>…</epigraph>`, `<sanskrit>SLP1</sanskrit>`.
+Curly quotes and apostrophes preferred (’ “ ”).
+
+### Copying a piece from elsewhere
+
+- Only with the author's permission (say so in the commit message if it was given).
+- Copy the text exactly, and **keep every hyperlink** as `[words](https://…)`. Don't drop them and don't
+  paste bare URLs. Keep footnotes as footnotes.
+- Copy only that piece. Check that nothing from another piece (a stanza, a title, a byline) has crept in.
+- Credit the original with a `<subtitle>` line linking to it.
+
+The full format, with every rule, is in `writing.py`; read it if anything is unclear.
+
+## 4. Taking a piece down, or fixing one
+
+- **Take down** only when explicitly asked: `git mv content/archive/<file> content/withdrawn/` (it's kept,
+  not deleted). To restore, move it back unchanged.
+- **Fixes** (a typo, a retitle) touch only the requested thing, in that one file. If the piece is someone
+  else's, make sure the request really comes from them or an editor.
+- **Featured** (`content/featured/`) is John's call. Don't change it unless he asks.
+
+## 5. Check, then push
+
+1. Run the checker: `python3 .claude/skills/post-to-non-plus/check.py`. Fix everything it reports in the
+   files you added; if it flags someone else's file, mention it and leave it alone.
+2. `python3 build.py --serve`, open http://localhost:8001, open **Work**: the piece is under its author, in
+   its place, with the right title, byline and link. Check it at phone width too (long lines, deep indents,
+   Bandcamp cards). Show the person if they're there to look.
+3. `git status`: only your new file(s), plus `config.json` for a new author and a cover image for Bandcamp.
+4. `git pull` again just before pushing. On a conflict, keep the other person's version and re-apply only
+   your own change (`git pull --rebase -X ours` keeps upstream during a rebase). Never force-push.
+5. Commit with a plain message saying what was posted and by whom, e.g.
+   `Add 'out in west dublin' by Nathan Johnson`, or `Add Knot 2 by fold0971 (Bandcamp); fold0971 in the
+   Directory, linking to their Bandcamp`. Then `git push`. The site updates about a minute later.
+6. Tell the person what went up and give them its link: `https://nonplusmagazine.com/?read=<slug>`. Mention
+   anything you pulled in from others along the way.

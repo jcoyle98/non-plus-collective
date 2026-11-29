@@ -1,5 +1,7 @@
 # nonpluscollective
 
+**Posting new work? Read [POSTING.md](POSTING.md) first.** It covers every convention for adding pieces, authors and Bandcamp tracks.
+
 A small static site: Lacan's barred subject, large, on dark purple, plus a directory of sites
 and, off the menu, a list of designs to try at `/design`, among them one for trying out colour palettes. No dependencies beyond Python 3.
 
