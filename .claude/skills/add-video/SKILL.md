@@ -15,7 +15,7 @@ plainly.
 Get:
 - **the video's own page on YouTube or Vimeo** (`youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/shorts/…`,
   `vimeo.com/<number>`). Those are the only two the site can play. For a video anywhere else (Instagram,
-  TikTok, a file on someone's computer), stop and ask John: the site can't show it yet, and video files are
+  TikTok, a file on someone's computer), stop and tell them to ask an editor (John, Tudor or Nate): the site can't show it yet, and video files are
   not to be put in the repo.
 - **the title** (the author's, not necessarily the platform's; no emoji),
 - **the author** (who made it, which may not be the channel's owner),

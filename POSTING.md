@@ -19,6 +19,11 @@ author, writes the piece, opens it on your computer for you to look at, and push
 
 If you've never posted before, you need access first: ask John to add your GitHub account.
 
+## Editors
+
+**John**, **Tudor** and **Nate** are the editors. They can make exceptions to anything in this guide, and
+only they can change it. If you need an exception, ask one of them.
+
 ## The short version
 
 1. **Pull first:** `git pull`.
@@ -34,11 +39,11 @@ That's all. You should almost never need to touch `build.py`, `static/`, or `tem
 
 - **Never change or remove anyone else's work.** That includes their text files, their entries in
   `config.json`, and anything they added to the code. If you think something of theirs is wrong, tell them or
-  John; don't fix it yourself.
+  an editor; don't fix it yourself.
 - **Pull before you start and again before you push.** If git reports a conflict, keep the other person's
   version and re-apply only your own change. Never force-push.
 - **One piece, one file.** Don't paste work into templates or into `build.py`. If your piece needs something
-  the format below can't do (a video, a live embed, a new layout), ask John first.
+  the format below can't do (a video, a live embed, a new layout), ask an editor first.
 - **No emoji in titles.** Titles are set in the site's own type.
 - **Don't repeat the title in the text.** The title line already becomes the heading; starting the poem with
   the title again (in bold, say) shows it twice.
@@ -189,7 +194,7 @@ url: https://www.youtube.com/watch?v=XXXXXXXXXXX
 ```
 
 Only YouTube and Vimeo work, and the video must allow embedding. Never put video files in the repo; for
-anything else, ask John.
+anything else, ask an editor.
 
 ## Inside any text
 
