@@ -3,6 +3,9 @@
 How to put new work on nonplusmagazine.com. Read this before you post. Most problems come from skipping one of
 these steps.
 
+**Posting with Claude?** Ask it to post your piece. It will use the `post-to-non-plus` skill in this repo
+(`.claude/skills/post-to-non-plus/`), which follows every rule here and checks your file before pushing.
+
 ## The short version
 
 1. **Pull first:** `git pull`.
@@ -181,7 +184,8 @@ Each author needs two lines in `config.json`:
 1. Their site in `directory`, the address without `https://`, e.g. `"fold0971.bandcamp.com/music"`.
 2. Their name in `people`, against that same address: `"fold0971.bandcamp.com/music": "fold0971"`.
 
-For a musician on Bandcamp, use their `/music` page: it lists everything they've released (the bare
+Use their personal website if they have one (their own site, blog or portfolio). If they have none, ask John
+what their name should link to; don't leave it out. For a musician on Bandcamp, use their `/music` page: it lists everything they've released (the bare
 `name.bandcamp.com` address can redirect to a single album).
 
 The Directory and the Work list sort themselves alphabetically (a leading `~` or quotation mark is ignored),
