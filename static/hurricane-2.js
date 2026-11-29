@@ -216,7 +216,7 @@
   // the authors' colours: a gradient of the scheme's own colour (its light one, the tint of the photograph),
   // palest for the first name in the Directory, deepest for the last. Each author keeps their place in it, so
   // their name, their titles (in the Work list and over their work) and their name at its foot share a shade.
-  const members = [...page.querySelectorAll(".eye-people a[data-author]")].map((a) => a.dataset.author);
+  const members = [...page.querySelectorAll(".eye-people [data-author]")].map((a) => a.dataset.author);
   const authored = [...page.querySelectorAll("[data-author]")];
   const toHex = (rgb) => "#" + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
   const mix = (a, b, t) => toHex(hex(a).map(Number).map((v, i) => v + (Number(hex(b)[i]) - v) * t));

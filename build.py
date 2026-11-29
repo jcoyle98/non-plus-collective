@@ -236,18 +236,24 @@ def build():
         for p in hz_archive
     )
     people = config.get("people", {})   # site -> person, for Humanize 2.0's Directory (by last name)
-    hz_directory = "\n".join(
-        f'<li><a href="https://{html.escape(site)}">{html.escape(people.get(site, site))}</a></li>'
-        for site in sorted(config["directory"], key=lambda site: re.sub(r"^\W+", "", people.get(site, site)).lower())   # by first name
-    )
+    # everyone in the Directory, by first name: (name, site), the site None for an author without one
+    # ("unlinked" in config.json), whose name is shown but not linked
+    members = sorted([(people.get(site, site), site) for site in config["directory"]]
+                     + [(name, None) for name in config.get("unlinked", [])],
+                     key=lambda m: re.sub(r"^\W+", "", m[0]).lower())
+
+    def member(name, site, attrs=""):
+        name_html = html.escape(name)
+        return (f'<li><a href="https://{html.escape(site)}"{attrs}>{name_html}</a></li>' if site
+                else f'<li><span{attrs}>{name_html}</span></li>')
+    hz_directory = "\n".join(member(name, site) for name, site in members)
     onepager_works = "\n".join(
         f'<li><a href="works/{html.escape(p["slug"], quote=True)}/">{p["title_html"]}'
         f'<span class="op-author">{html.escape(p["author"])}</span></a></li>'
         for p in hz_archive
     )
     eye_directory = "\n".join(   # ...and on Hurricane 2.0, the names in a gradient of the colour scheme (set by the page)
-        f'<li><a href="https://{html.escape(site)}" data-author="{html.escape(people.get(site, site), quote=True)}">{html.escape(people.get(site, site))}</a></li>'
-        for site in sorted(config["directory"], key=lambda site: re.sub(r"^\W+", "", people.get(site, site)).lower())
+        member(name, site, f' data-author="{html.escape(name, quote=True)}"') for name, site in members
     )
     archive_list = "\n".join(   # the one-page draft's Archive section: each title links to the piece's own page
         f'<li class="sd-entry"><a class="sd-entry-link" href="archive/{p["slug"]}/">'

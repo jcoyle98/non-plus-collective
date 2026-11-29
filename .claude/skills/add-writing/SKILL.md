@@ -26,12 +26,12 @@ Get, from the request or by asking (one short question at a time; the person may
 ## 2. Verify the author
 
 `git pull`, then look the name up in `people` in `config.json`.
-- **Listed:** use the name exactly as it's written there and `https://` + its address as `link:`.
+- **Listed:** use the name exactly as it's written there and `https://` + its address as `link:`. If
+  they're in `unlinked` instead (no website), leave out `link:`.
 - **Close but not exact** ("Nate Johnson", "brooke corso"): use the listed spelling, and tell them.
 - **Not listed:** confirm they really are new (not a pen name of someone listed), then ask for their
   personal website and add them to `config.json` as the rules say (`directory` and `people`, at the end,
-  the address without `https://`). Never add an author without a link: if they have no site, ask what it
-  should be.
+  the address without `https://`). If they have no website, that's fine: add them to `unlinked` and leave out `link:`.
 
 ## 3. Write the piece
 

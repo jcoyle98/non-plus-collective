@@ -76,7 +76,7 @@ The text starts after one blank line…
 |---|---|---|
 | Title | yes, first line | The heading, and the name in the Work list. `*italics*` work here. |
 | `author:` | yes | Exactly as in the Directory. |
-| `link:` | yes | The author's own site; their name links to it. |
+| `link:` | if they have a site | The author's own site; their name links to it. Leave it out if they're in `unlinked`. |
 | `<subtitle>…</subtitle>` | no | Italic line under the title, e.g. `Originally published on Substack: [title](https://…)`. |
 | `date:` | no | Overrides the date in the file name: `date: 2026-11-04`. |
 
@@ -214,8 +214,9 @@ Each author needs two lines in `config.json`:
 1. Their site in `directory`, the address without `https://`, e.g. `"fold0971.bandcamp.com/music"`.
 2. Their name in `people`, against that same address: `"fold0971.bandcamp.com/music": "fold0971"`.
 
-Use their personal website if they have one (their own site, blog or portfolio). If they have none, ask John
-what their name should link to; don't leave it out. For a musician on Bandcamp, use their `/music` page: it lists everything they've released (the bare
+Use their personal website if they have one (their own site, blog or portfolio). **No website is fine:**
+put their name in `unlinked` instead (`"unlinked": ["Franck G Bessone"]`), and leave the `link:` line out
+of their pieces. Their name shows in the Directory, just not as a link. For a musician on Bandcamp, use their `/music` page: it lists everything they've released (the bare
 `name.bandcamp.com` address can redirect to a single album).
 
 The Directory and the Work list sort themselves alphabetically (a leading `~` or quotation mark is ignored),
@@ -243,7 +244,7 @@ files in `content/archive/`. Featured is John's call; ask before changing it.
 - [ ] `git pull` done, just now
 - [ ] File name is `YYYY-MM-DD-slug.txt`, slug in lower case with hyphens
 - [ ] First line is the title (no emoji, not repeated in the text)
-- [ ] `author:` matches the Directory exactly; `link:` is there
+- [ ] `author:` matches the Directory exactly; `link:` is there (unless they have no website)
 - [ ] One blank line between the header and the text
 - [ ] Links kept, as `[words](https://…)`
 - [ ] Looked at it locally: on a computer and at phone size

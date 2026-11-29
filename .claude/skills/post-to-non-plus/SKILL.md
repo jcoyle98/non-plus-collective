@@ -70,11 +70,10 @@ Machines, and so on).
 Ask, if you weren't told:
 - **The name exactly as it should appear.** People sometimes publish under a pen name or handle (e.g.
   `Desiring Machines`, `~tgt`, `Mephisto`). Use whatever they give, exactly.
-- **Their personal website, if they have one.** It's strongly preferred: their own site, blog or portfolio.
-  For a musician on Bandcamp, use their artist page's `/music` address (`name.bandcamp.com/music`), which
-  lists everything they've released. Don't link to a single track or album, and not to a social-media
-  profile if they have a site. If they really have none, ask what the name should link to; don't leave it
-  out and don't make one up.
+- **Their personal website, if they have one.** It's preferred: their own site, blog or portfolio. For a
+  musician on Bandcamp, use their artist page's `/music` address (`name.bandcamp.com/music`), which lists
+  everything they've released. Don't link to a single track or album, and not to a social-media profile if
+  they have a site. **Having no website is fine**: don't invent one or link somewhere arbitrary.
 
 Then add **two** entries to `config.json`, both keyed by the same address written **without** `https://`:
 
@@ -83,7 +82,17 @@ Then add **two** entries to `config.json`, both keyed by the same address writte
 "people":    { ..., "fold0971.bandcamp.com/music": "fold0971" }
 ```
 
-Add them at the end of each list. **Don't reorder anything by hand**: the build sorts the Directory and the
+**An author with no website** goes in `unlinked` instead, by name only, and their pieces have no `link:` line:
+
+```json
+"unlinked": [ ..., "Franck G Bessone" ]
+```
+
+They're in the Directory and the Work list like everyone else, in alphabetical order with their own colour;
+their name just isn't a link. If they get a website later, move them from `unlinked` to `directory` +
+`people` and add `link:` to their pieces.
+
+Add new entries at the end of each list. **Don't reorder anything by hand**: the build sorts the Directory and the
 Work list itself, and the editors don't want the file rearranged. Leave the `colours` block alone; the
 Directory gradient handles new authors' colours.
 
@@ -127,6 +136,7 @@ The text starts after exactly one blank line.
 - **Don't repeat the title** at the top of the text (e.g. as a bold first line); it's already the heading.
 - `author:` exactly as in the Directory.
 - `link:` is `https://` + that author's Directory address, always the same one for every piece by them.
+  Leave it out for an author in `unlinked` (no website).
 - `<subtitle>` is optional, e.g. `Originally published on Substack: [title](https://…)` for a reprint.
 - `date:` is optional and overrides the date in the file name.
 

@@ -28,9 +28,10 @@ the usual cause: the owner has to turn embedding on.
 ## 2. Verify the author
 
 `git pull`, then look the name up in `people` in `config.json`.
-- **Listed:** use that name exactly and `https://` + its address as `link:`.
+- **Listed:** use that name exactly and `https://` + its address as `link:` (no `link:` if they're in
+  `unlinked`).
 - **Not listed:** confirm they're new, ask for their personal website (if they have none, their YouTube or
-  Vimeo channel page will do), and add them to `config.json` as the rules say (`directory` and `people`, at
+  Vimeo channel page will do, or no link at all: `unlinked`, and no `link:` line), and add them to `config.json` as the rules say (`directory` and `people`, at
   the end, the address without `https://`).
 
 ## 3. Write the piece

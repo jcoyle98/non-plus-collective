@@ -40,6 +40,10 @@ def main():
         if site.startswith("http"):
             problems.append(f"config.json: write {site} without https://")
     site_of = {name: site for site, name in people.items()}
+    unlinked = config.get("unlinked", [])   # authors in the Directory without a website
+    for name in unlinked:
+        if name in site_of:
+            problems.append(f"config.json: {name} is in both people and unlinked; keep one")
 
     slugs = {}
     for path in sorted((ROOT / "content" / "archive").glob("*.txt")):
@@ -71,14 +75,17 @@ def main():
         author, link = fields.get("author", ""), fields.get("link", "")
         if not author:
             problems.append(f"{where}: no author: line")
+        elif author in unlinked:
+            if link:
+                problems.append(f"{where}: {author} has no website in the Directory (unlinked), so leave out link:")
         elif author not in site_of:
-            close = difflib.get_close_matches(author, site_of, n=1, cutoff=0.6)
+            close = difflib.get_close_matches(author, [*site_of, *unlinked], n=1, cutoff=0.6)
             hint = f" Did you mean '{close[0]}'?" if close else ""
             problems.append(f"{where}: author '{author}' is not in the Directory (people in config.json); "
                             f"match an existing name exactly or add the new author.{hint}")
         elif link != "https://" + site_of[author]:
             problems.append(f"{where}: link: should be https://{site_of[author]}, {author}'s Directory address")
-        if not link:
+        if not link and author not in unlinked:
             problems.append(f"{where}: no link: line")
         if kind == "<music>":
             for key in ("url", "album", "bandcamp", "art"):
