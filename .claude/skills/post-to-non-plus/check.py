@@ -4,6 +4,7 @@ Run from the repo root:  python3 .claude/skills/post-to-non-plus/check.py
 Prints one line per problem and exits 1 if there are any. It only reads; it never changes a file.
 """
 
+import difflib
 import json
 import re
 import sys
@@ -11,7 +12,9 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-KINDS = {"<prose>", "<poems>", "<music>"}
+sys.path.insert(0, str(ROOT))
+from writing import video_embed  # noqa: E402  (the site's own reading of a video address)
+KINDS = {"<prose>", "<poems>", "<music>", "<video>"}
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.txt$")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -69,8 +72,10 @@ def main():
         if not author:
             problems.append(f"{where}: no author: line")
         elif author not in site_of:
+            close = difflib.get_close_matches(author, site_of, n=1, cutoff=0.6)
+            hint = f" Did you mean '{close[0]}'?" if close else ""
             problems.append(f"{where}: author '{author}' is not in the Directory (people in config.json); "
-                            "match an existing name exactly or add the new author")
+                            f"match an existing name exactly or add the new author.{hint}")
         elif link != "https://" + site_of[author]:
             problems.append(f"{where}: link: should be https://{site_of[author]}, {author}'s Directory address")
         if not link:
@@ -82,6 +87,9 @@ def main():
             art = fields.get("art")
             if art and not (ROOT / "static" / "images" / art).exists():
                 problems.append(f"{where}: the cover static/images/{art} is missing")
+        elif kind == "<video>":
+            if not video_embed(fields.get("url", "")):
+                problems.append(f"{where}: a video needs a url: line with its YouTube or Vimeo page")
         else:
             body = [l for l in head[blank + 1:] if l.strip()]
             if body and plain(body[0]) == plain(title):

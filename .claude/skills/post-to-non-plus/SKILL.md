@@ -1,6 +1,6 @@
 ---
 name: post-to-non-plus
-description: Post new work to Non Plus (nonplusmagazine.com) - a poem, essay, story, review, several poems as one piece, or a Bandcamp track - and add new authors to the Directory. Use whenever someone asks to add, publish, post, upload, fix, retitle or take down a piece on Non Plus, or to add a person or artist to the collective. Covers the file format, the author-alphabetical Work list, the Directory, and the git rules that keep everyone else's work safe.
+description: The rules for everything posted to Non Plus (nonplusmagazine.com) - the piece file format, adding new authors to the Directory, the author-alphabetical Work list, and the git rules that keep everyone else's work safe. The add-writing, add-music and add-video skills follow it; use it directly to add a person or artist to the collective, or to fix, retitle or take down a piece.
 ---
 
 # Posting to Non Plus
@@ -9,8 +9,37 @@ Everything here is how the editors want new work added. Follow it to the letter,
 doesn't mention it: most people posting are not technical, so **you** are the one who keeps the site
 consistent. When a request conflicts with a rule below, say so plainly and ask before doing it.
 
+To **add** a piece, use the skill for its kind, which walks through these rules in order: `add-writing`
+(poems, prose), `add-music` (Bandcamp tracks) or `add-video` (YouTube, Vimeo).
+
 The human-readable version of these rules is `POSTING.md` at the repo root. If you change a convention,
 change it in both places.
+
+## Talking to the person
+
+Assume the person posting has never used a terminal, git or GitHub, and shouldn't have to.
+- **Do every command yourself.** Never ask them to type a command, edit `config.json` or resolve a conflict.
+- **Plain words, no jargon.** Say "I'll put it on the site", not "commit and push"; "a preview on your
+  computer", not "localhost". Don't show them file contents, diffs or error output unless they ask.
+- **One question at a time**, and only what you can't work out yourself. Offer the likely answer ("I'll date
+  it today unless it was written earlier. Was it?").
+- **When they look at the preview, tell them exactly what to check**, in a short list, and that nothing is
+  public yet.
+- **Before it goes live, say so and wait for a clear yes.** Then tell them it's live, with the link.
+- If something goes wrong that you can't fix safely (no permission to push, a conflict you can't resolve by
+  keeping the other person's work, a missing tool), stop, say in one or two plain sentences what happened,
+  and tell them to send that to John. Don't try workarounds.
+
+## First time on a computer
+
+Check these quietly before anything else, and fix what you can:
+- You're working inside the `non-plus-collective` repo. If not, and it isn't on the computer, clone it
+  (`git clone https://github.com/jcoyle98/non-plus-collective.git`) and work there.
+- `python3 --version` works (3.9 or newer; on Windows it may be `python`). If Python is missing, tell them
+  to install it from python.org and come back.
+- They can push: `gh auth status` or a `git push --dry-run`. Only collaborators the editors have added can
+  publish to the site. If they can't, finish the preview anyway, then tell them to ask John for access
+  (their GitHub username helps). Don't push to another branch or fork instead.
 
 ## 0. Before touching anything
 
@@ -25,8 +54,8 @@ Posting work should only ever touch:
 - `config.json`, only to add a new author,
 - `static/images/`, only for a Bandcamp cover.
 
-If the piece seems to need anything else (`build.py`, `templates/`, `static/*.js`, CSS, a video, an embed, a
-new layout), stop and tell them to ask John first. Don't paste work into templates or code.
+If the piece seems to need anything else (`build.py`, `templates/`, `static/*.js`, CSS, a video that isn't on
+YouTube or Vimeo, any other embed, a new layout), stop and tell them to ask John first. Don't paste work into templates or code.
 
 ## 1. Is the author in the Directory?
 
@@ -84,7 +113,7 @@ Name: `YYYY-MM-DD-slug.txt`, UTF-8.
 ### Header
 
 ```
-<prose>                       ← only for prose / several poems / music; nothing for a single poem
+<prose>                       ← only for prose / several poems / music / video; nothing for a single poem
 Title of the Piece
 author: Nathan Johnson
 link: https://naterthought.com
@@ -113,7 +142,10 @@ The text starts after exactly one blank line.
   `url:` (the track page), `album:` (its album page), `bandcamp:` (the number after `track=` in Bandcamp's
   Share / Embed code) and `art:` (the cover, saved as `static/images/<artist>-<track-slug>.jpg`, the large
   version, about 700px square or smaller). End the header with one blank line. If the cover later changes on
-  Bandcamp, replace that image.
+  Bandcamp, replace that image. `add-music`'s `bandcamp.py` fills all of this in from the track's page.
+- **Video** (`<video>`): after `author:` and `link:`, give `url:`, the video's own YouTube or Vimeo page. It
+  plays in a 16:9 frame, only while its work is open. Any text after the header is set under it as a poem.
+  Nothing else can be embedded, and video files never go in the repo.
 
 ### Inside the text
 
@@ -143,9 +175,10 @@ The full format, with every rule, is in `writing.py`; read it if anything is unc
 
 1. Run the checker: `python3 .claude/skills/post-to-non-plus/check.py`. Fix everything it reports in the
    files you added; if it flags someone else's file, mention it and leave it alone.
-2. `python3 build.py --serve`, open http://localhost:8001, open **Work**: the piece is under its author, in
-   its place, with the right title, byline and link. Check it at phone width too (long lines, deep indents,
-   Bandcamp cards). Show the person if they're there to look.
+2. Start the preview if it isn't running (`python3 build.py --serve`, in the background; it rebuilds on save)
+   and open the piece for the person: `python3 -m webbrowser -t "http://localhost:8001/?read=<slug>"`. Check
+   it's under its author in **Work**, with the right title, byline and link, at phone width too (long lines,
+   deep indents, Bandcamp cards, videos). **Don't push until the person has looked and said it's right.**
 3. `git status`: only your new file(s), plus `config.json` for a new author and a cover image for Bandcamp.
 4. `git pull` again just before pushing. On a conflict, keep the other person's version and re-apply only
    your own change (`git pull --rebase -X ours` keeps upstream during a rebase). Never force-push.

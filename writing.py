@@ -12,7 +12,9 @@ Each piece is a text file in content/archive/, named YYYY-MM-DD-slug.txt:
 
 A file starting with a <music> line is a track on Bandcamp, shown as a player card: give "url:" (the
 track's page), "album:", "bandcamp:" (the track's number, from its embed code) and "art:" (a file in
-static/images/). Otherwise pieces are poems unless the file starts with a <prose> line, or a <poems> line: several poems as one piece,
+static/images/). A file starting with a <video> line is a video on YouTube or Vimeo: give "url:" (the
+video's own page); it is shown in the site's own frame, with any text after the header set below it as a
+poem. Otherwise pieces are poems unless the file starts with a <prose> line, or a <poems> line: several poems as one piece,
 each beginning with a <title>...</title> line and optionally a <date>YYYY-MM-DD</date> line (set under it). Poems keep their line breaks and indentation
 (leading spaces indent; a long line wraps with its overflow indented under it); a blank line starts a stanza;
 "| text" centres a line; <annotation>...</annotation> sets a note flush right;
@@ -234,6 +236,33 @@ def render_music(meta, body):
     return card + ("\n" + render_poem(body) if body.strip() else "")
 
 
+VIDEO_RE = (
+    (re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([\w-]{11})"),
+     "https://www.youtube-nocookie.com/embed/{}"),
+    (re.compile(r"^https://(?:www\.)?vimeo\.com/(?:video/)?(\d+)"), "https://player.vimeo.com/video/{}"),
+)
+
+
+def video_embed(url):
+    """The player address for a YouTube or Vimeo page, or "" for anything else."""
+    for rx, embed in VIDEO_RE:
+        m = rx.match(url.strip())
+        if m:
+            return embed.format(m.group(1))
+    return ""
+
+
+def render_video(meta, body):
+    """A video on YouTube or Vimeo, in a 16:9 frame. On Hurricane 2.0 it plays only while its work is open
+    (data-src: leaving the work unloads it). Any text after the header is set below it, as a poem."""
+    url = meta.get("url", "")
+    src = video_embed(url)
+    frame = (f'<figure class="video-card"><iframe title="Video" loading="lazy" src="{html.escape(src)}" '
+             f'data-src="{html.escape(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen>'
+             f'</iframe></figure>') if src else f'<p><a href="{html.escape(url)}">Watch the video</a></p>'
+    return frame + ("\n" + render_poem(body) if body.strip() else "")
+
+
 def fmt_date(d):
     return f"{d.day} {d.strftime('%B %Y')}"
 
@@ -243,10 +272,10 @@ def parse_piece(path):
     lines, blank line, text."""
     text = read_text(path).strip()
     kind = "poem"
-    m = re.match(r"<(poems|poem|prose|music)>[ \t]*\n", text)
+    m = re.match(r"<(poems|poem|prose|music|video)>[ \t]*\n", text)
     if m:
-        kind = {"poem": "poem", "prose": "essay", "poems": "sequence", "music": "music"}[m.group(1)]
-        text = re.sub(r"\n[ \t]*<[/\\](poems|poem|prose|music)>$", "", text[m.end():])
+        kind = {"poem": "poem", "prose": "essay", "poems": "sequence", "music": "music", "video": "video"}[m.group(1)]
+        text = re.sub(r"\n[ \t]*<[/\\](poems|poem|prose|music|video)>$", "", text[m.end():])
     tags = {}
     for k, rx in TAG_RE.items():
         m2 = rx.search(text)
@@ -278,7 +307,7 @@ def parse_piece(path):
         "when": d,
         "date": fmt_date(d) if d else "",
         "kind": kind,
-        "html": render_music(meta, body) if kind == "music" else
+        "html": render_music(meta, body) if kind == "music" else render_video(meta, body) if kind == "video" else
                 {"poem": render_poem, "essay": render_prose, "sequence": render_sequence}[kind](body),
         "example": path.name.startswith("_"),
         "subtitle": tags.get("subtitle", ""),

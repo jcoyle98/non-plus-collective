@@ -5,6 +5,19 @@ these steps.
 
 **Posting with Claude?** Ask it to post your piece. It will use the `post-to-non-plus` skill in this repo
 (`.claude/skills/post-to-non-plus/`), which follows every rule here and checks your file before pushing.
+There's one skill per kind of piece: `add-writing`, `add-music` (Bandcamp) and `add-video`. Each checks the
+author, writes the piece, opens it on your computer for you to look at, and pushes only once you say it's right.
+
+## The easiest way: ask Claude
+
+1. Open Claude Code in the `non-plus-collective` folder (or ask Claude to download it for you:
+   `https://github.com/jcoyle98/non-plus-collective`).
+2. Say what you want, in your own words: *"Post this poem by Brooke Corso"* and paste it in;
+   *"Add this Bandcamp track"* with the link; *"Put this YouTube video on Non Plus"*.
+3. Claude asks for anything it needs, then opens the piece in your browser. Nothing is public yet.
+4. Look it over. Tell Claude what to change, or say it looks right. Only then does it go on the site.
+
+If you've never posted before, you need access first: ask John to add your GitHub account.
 
 ## The short version
 
@@ -160,6 +173,23 @@ art: fold0971-knot-2.jpg
   version (open the cover on Bandcamp and save the image), and keep it about 700 pixels square or smaller. If
   the artist later changes the cover on Bandcamp, replace this file.
 - **The date** is the track's release date on Bandcamp ("released March 6, 2025").
+
+### A video (YouTube or Vimeo)
+
+Start with `<video>`, and give the video's own page as `url:`. It plays in the site's own frame. Any text
+after the header is set under the video, like a poem.
+
+```
+<video>
+Title of the Video
+author: …
+link: …
+url: https://www.youtube.com/watch?v=XXXXXXXXXXX
+
+```
+
+Only YouTube and Vimeo work, and the video must allow embedding. Never put video files in the repo; for
+anything else, ask John.
 
 ## Inside any text
 
