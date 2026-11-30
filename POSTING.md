@@ -21,8 +21,9 @@ If you've never posted before, you need access first: ask John to add your GitHu
 
 ## Editors
 
-**John**, **Tudor** and **Nate** are the editors. They can make exceptions to anything in this guide, and
-only they can change it. If you need an exception, ask one of them.
+**John** (GitHub `jcoyle98`), **Tudor** (`tudorgt`), **Jerry** (`jeremycohensf`) and **Nate** (`natertott`)
+are the editors. They can make exceptions to anything in this guide, and only they can change it. If you
+need an exception, ask one of them.
 
 ## The short version
 
