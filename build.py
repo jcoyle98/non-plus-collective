@@ -52,13 +52,15 @@ def hz_article(p, back, author_at_foot=False, heading_id=None):
                 f'<span class="hz-by" data-author="{html.escape(p["author"], quote=True)}">{author_html(p)}</span></span>')
     elif date:
         date = f'<span class="hz-date">{date}</span>'
+    # the titles of several poems as one piece take the author's colour too
+    body = p["html"].replace('<h2 class="part-title">', f'<h2 class="part-title"{author_mark}>')
     if p["kind"] == "music":   # the card carries the title itself
         return (f'<article class="humanize-article music">\n<h2 class="visually-hidden" id="{heading_id or "hz-t-" + p["slug"]}">{p["title_html"]}</h2>\n'
                 f'{p["html"]}\n<footer class="hz-foot">{back}{date}</footer>\n</article>')
     return (f'<article class="humanize-article {kind}">\n<header>\n'
             f'<h2 class="hz-piece-title" id="{heading_id or "hz-t-" + p["slug"]}"{author_mark}>{p["title_html"]}</h2>\n{subtitle}'
             + ("" if author_at_foot else f'<p class="humanize-byline">{author_html(p)}</p>\n') + '</header>\n'
-            f'{epigraph}<div class="hz-poem">\n{p["html"]}\n</div>\n'
+            f'{epigraph}<div class="hz-poem">\n{body}\n</div>\n'
             f'<footer class="hz-foot">{back}{date}</footer>\n</article>')
 
 
