@@ -297,6 +297,7 @@
       page.classList.toggle("full", on);
       full.setAttribute("aria-pressed", String(on));
       full.textContent = on ? "exit fullscreen" : "fullscreen";
+      try { sessionStorage.setItem("hurricane-2-full", on ? "1" : "0"); } catch (_) {}
       if (!on) place();   // the box goes back beside "non plus"
     };
     full.addEventListener("click", (e) => { e.preventDefault(); set(!page.classList.contains("full")); });
@@ -304,5 +305,9 @@
     // only a work (or the featured piece) has it: opening the Directory or the Work list leaves fullscreen
     new MutationObserver(() => { if (!/^[wf]-/.test(page.dataset.open)) set(false); })
       .observe(page, { attributes: true, attributeFilter: ["data-open"] });
+    // a reload keeps fullscreen, as it keeps the place (only within this tab; a fresh visit starts windowed)
+    let was = null;
+    try { was = sessionStorage.getItem("hurricane-2-full"); } catch (_) {}
+    if (reloaded && was === "1" && /^[wf]-/.test(page.dataset.open)) set(true);
   })();
 })();

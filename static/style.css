@@ -2800,6 +2800,6 @@ html:not(.phone) .eye.full .eye-prev { left: 1.2rem; }
 html:not(.phone) .eye.full .eye-next { left: auto; right: 1.2rem; }
 html:not(.phone) .eye.full .eye-boxes { visibility: hidden !important; }   /* the title and menu step aside */
 html:not(.phone) .eye.full .eye-full { right: 4.2rem; white-space: nowrap; }   /* "exit fullscreen" keeps clear of "close" */
-/* fullscreen: a zine's pages spread wider than the reading column, with side margins a little larger than the
-   windowed box's (the panel's own margin plus about 5% of the window either side) */
-html:not(.phone) .eye.full .eye-panel .humanize-article:has(.zine-pages) { max-width: none; margin: 0 5vw; }
+/* fullscreen: a zine's pages spread wider than the reading column: half-way between the column's width
+   (45rem) and the full width less 5% of the window either side, centred */
+html:not(.phone) .eye.full .eye-panel .humanize-article:has(.zine-pages) { max-width: calc(22.5rem + 50% - 5vw); margin: 0 auto; }
