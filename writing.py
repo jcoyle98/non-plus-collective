@@ -283,9 +283,10 @@ def render_music(meta, body):
     white), and Buy / wishlist / Go to album. Any text after the header is set below it, as a poem."""
     track, url, album = meta.get("bandcamp", ""), meta.get("url", ""), meta.get("album", "") or meta.get("url", "")
     art = f'<img class="bc-art" src="/static/images/{html.escape(meta["art"])}" alt="">' if meta.get("art") else ""
-    player = (f'<iframe title="Bandcamp player" loading="lazy" '
-              f'src="https://bandcamp.com/EmbeddedPlayer/track={html.escape(track)}/size=large/bgcol=000000/linkcol=ffffff/'
-              f'artwork=none/transparent=true/"></iframe>') if track else ""
+    # data-src: on Hurricane 2.0 it plays only while its work is open (leaving the work unloads it, as for videos)
+    src = (f"https://bandcamp.com/EmbeddedPlayer/track={html.escape(track)}/size=large/bgcol=000000/linkcol=ffffff/"
+           f"artwork=none/transparent=true/")
+    player = (f'<iframe title="Bandcamp player" loading="lazy" src="{src}" data-src="{src}"></iframe>') if track else ""
     side = (f'<a href="{html.escape(url)}">Buy</a><a href="{html.escape(url)}" aria-label="Wishlist, on Bandcamp">&#9825;</a>'
             f'<a href="{html.escape(album)}">Go to album</a>')
     card = f'<figure class="bc-card">{art}<div class="bc-player">{player}</div><nav class="bc-side">{side}</nav></figure>'
