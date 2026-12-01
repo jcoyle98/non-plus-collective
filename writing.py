@@ -273,7 +273,7 @@ def render_sequence(body):
     return "\n".join(out)
 
 
-HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art", "pages")
+HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art", "pages", "formerly")
 TAG_RE = {k: re.compile(rf"<{k}>(.*?)<[/\\\\]{k}>[ \t]*\n?", re.S) for k in ("subtitle", "epigraph")}
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 
@@ -406,6 +406,7 @@ def parse_piece(path):
         "html": render_music(meta, body) if kind == "music" else render_video(meta, body) if kind == "video" else
                 render_pages(meta, body) if kind == "pages" else
                 {"poem": render_poem, "essay": render_prose, "sequence": render_sequence}[kind](body),
+        "formerly": meta.get("formerly", "").replace(",", " ").split(),   # its old addresses, which forward to it
         "example": path.name.startswith("_"),
         "subtitle": tags.get("subtitle", ""),
         "epigraph": tags.get("epigraph", ""),

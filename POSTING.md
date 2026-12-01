@@ -85,6 +85,7 @@ The text starts after one blank line…
 | `link:` | if they have a site | The author's own site; their name links to it. Leave it out if they're in `unlinked`. |
 | `<subtitle>…</subtitle>` | no | Italic line under the title, e.g. `Originally published on Substack: [title](https://…)`. |
 | `date:` | no | Overrides the date in the file name: `date: 2026-11-04`. `date: none` shows no date (the file name's date still orders it). |
+| `formerly:` | no | A retitled piece's old address(es), e.g. `formerly: edge-of-the-real`: links to the old name lead to it. |
 
 Then **one blank line**, then the text.
 
@@ -141,7 +142,7 @@ It sits to the right (or `left`) of the text, which wraps around it, at that sha
 frame of the colour scheme's light colour. Two written together sit side by side. A picture on its own line,
 between paragraphs, as `<image center 66%>slug/13.jpg</image>`, is set alone and centred. On phones every
 picture takes the whole width. Leave a few lines of text between one picture and the next. Example:
-`content/archive/2026-11-30-edge-of-the-real.txt`.
+`content/archive/2026-11-30-disencounters.txt`.
 
 ### Several poems as one piece
 

@@ -34,6 +34,11 @@ def piece_html(p):
     return p["html"]
 
 
+def formerly(p):
+    """A retitled work's old addresses ("formerly:" in its file), so old links to it still find it."""
+    return f' data-formerly="{" ".join("w-" + html.escape(s, quote=True) for s in p["formerly"])}"' if p.get("formerly") else ""
+
+
 def hz_article(p, back, author_at_foot=False, heading_id=None):
     """A piece as Humanize 2.0 shows it, laid out like Desiring Machines: the title, its subtitle, the author,
     an epigraph, the text (a poem, or prose set like a book), and along the foot the way back and the date."""
@@ -235,7 +240,7 @@ def build():
         for f in featured
     )
     eye_pieces = render("tenderscope.html") + "\n\n" + "\n".join(
-        f'<section class="eye-section hz-reading" data-panel="w-{p["slug"]}" hidden>\n'
+        f'<section class="eye-section hz-reading" data-panel="w-{p["slug"]}"{formerly(p)} hidden>\n'
         + hz_article(p, "", author_at_foot=True) + "\n</section>"
         for p in hz_archive
     )

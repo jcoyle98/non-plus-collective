@@ -199,7 +199,7 @@
     const showing = page.dataset.open, isOpen = name === showing;
     open(isOpen && a.closest(".eye-menu") ? "" : name);
   });
-  addEventListener("popstate", () => open(location.hash.slice(1), false));
+  addEventListener("popstate", () => open(current(location.hash.slice(1)), false));
   addEventListener("keydown", (e) => { if (e.key === "Escape" && page.dataset.open) open(""); });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
@@ -209,17 +209,21 @@
   // ...or is a link made to share, which opens directly, phone or not: ?read=featured for the featured piece
   // (its only address: featured pieces are never reachable by name), or ?read=<work> for a work
   // (e.g. ?read=the-chameleon). The address is then tidied, so a reload starts fresh as usual.
-  const wanted = new URLSearchParams(location.search).get("read");
+  // A retitled work keeps its old addresses ("formerly:" in its file), which lead to it under its new one.
+  const moved = new Map(sections.flatMap((s) => (s.dataset.formerly || "").split(" ").filter(Boolean).map((old) => [old, s.dataset.panel])));
+  const current = (name) => moved.get(name) || name;
+  const asked = new URLSearchParams(location.search).get("read");
+  const wanted = asked && asked !== "featured" ? current("w-" + asked).slice(2) : asked;
   const shared = wanted === "featured" ? flow[0]
     : wanted && works.includes("w-" + wanted) ? "w-" + wanted : "";
   // A piece's own address (#w-<work>, as the address bar shows while reading it, e.g. #w-tenderscope or
   // #w-the-chameleon) opens that piece, so a copied link leads to it, on a fresh visit or a reload.
-  const linkHere = location.hash.slice(1);
+  const linkHere = current(location.hash.slice(1));
   const liveLink = /^w-/.test(linkHere) && sections.some((s) => s.dataset.panel === linkHere) ? linkHere : "";
   // a reload stays wherever the reader was (the colour scheme still changes); a fresh visit starts as usual
   const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   const reloaded = nav && (nav.type === "reload" || nav.type === "back_forward");
-  const here = location.hash.slice(1);
+  const here = current(location.hash.slice(1));
   const stay = reloaded && here && sections.some((s) => s.dataset.panel === here) ? here : "";
   // (a reload with nothing open stays with nothing open, rather than bringing back the featured piece)
   const start = shared || liveLink || stay || (reloaded ? "" : isPhone ? "" : flow[0] || "");   // a phone starts on its first screen
