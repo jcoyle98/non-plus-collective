@@ -159,6 +159,7 @@ The text starts after exactly one blank line.
   Leave it out for an author in `unlinked` (no website).
 - `<subtitle>` is optional, e.g. `Originally published on Substack: [title](https://…)` for a reprint.
 - `date:` is optional and overrides the date in the file name. `date: none` shows no date (the file name's date still orders the piece).
+- `formerly:` is for a retitle that also changes the address: rename the file (and any `static/images/pieces/` folder) to the new slug and give the old slug here (`formerly: edge-of-the-real`), so old links forward to it. A retitle that keeps the address just changes the title line.
 
 ### Kinds of piece
 
@@ -170,7 +171,7 @@ The text starts after exactly one blank line.
   Pictures: `<image right 40%>slug/01.jpg</image>` before the word where one begins (`left`/`right`, the
   text wraps round it; two together sit side by side; `center` on its own line between paragraphs), files in
   `static/images/pieces/<slug>/` about 1000px wide, a few lines of text between pictures. Example:
-  `content/archive/2026-11-30-edge-of-the-real.txt`.
+  `content/archive/2026-11-30-disencounters.txt`.
 - **Several poems as one piece** (`<poems>`): each begins `<title>…</title>`, optionally `<date>…</date>`.
 - **Bandcamp track** (`<music>`): no body. After `author:` and `link:` (the artist's `/music` page), give
   `url:` (the track page), `album:` (its album page), `bandcamp:` (the number after `track=` in Bandcamp's
