@@ -45,8 +45,10 @@ def hz_article(p, back, author_at_foot=False, heading_id=None):
     kind = {"essay": "prose essay", "sequence": "verse sequence", "video": "video", "pages": "pages"}.get(p["kind"], "verse")
     # with the author at the foot (Hurricane 2.0), the title and the author's name take the author's colour
     author_mark = f' data-author="{html.escape(p["author"], quote=True)}"' if author_at_foot else ""
-    # several poems as one piece carry their dates under each poem, not at the foot
-    date = "" if p["kind"] == "sequence" else html.escape(p["date"])
+    # several poems as one piece carry their dates under each poem, not at the foot; one whose poems have no
+    # dates of their own shows the piece's date at the foot, like any other piece
+    dated_parts = p["kind"] == "sequence" and 'class="part-date"' in p["html"]
+    date = "" if dated_parts else html.escape(p["date"])
     if author_at_foot:   # the author kept quiet: small, under the date, at the foot
         date = (f'<span class="hz-date">{date}{"<br>" if date else ""}'
                 f'<span class="hz-by" data-author="{html.escape(p["author"], quote=True)}">{author_html(p)}</span></span>')

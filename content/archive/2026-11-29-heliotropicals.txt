@@ -2,6 +2,7 @@
 Heliotropicals
 author: Desiring Machines
 link: https://desiringmachines.com
+date: 2026-11-30
 
 <title>Old Man in a Weather</title>
 
