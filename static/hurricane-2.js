@@ -204,16 +204,18 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 
-  // a visit starts in the flow, on the newest featured piece (or else the newest work), whatever the address
-  // says
-  // ...except a link made to share, which opens directly, phone or not: ?read=featured for the featured piece
+  // a visit starts in the flow, on the newest featured piece (or else the newest work), unless the address
+  // names a piece (below)
+  // ...or is a link made to share, which opens directly, phone or not: ?read=featured for the featured piece
   // (its only address: featured pieces are never reachable by name), or ?read=<work> for a work
   // (e.g. ?read=the-chameleon). The address is then tidied, so a reload starts fresh as usual.
   const wanted = new URLSearchParams(location.search).get("read");
   const shared = wanted === "featured" ? flow[0]
     : wanted && works.includes("w-" + wanted) ? "w-" + wanted : "";
-  // The live work also has a direct #w-tenderscope address, including on reload.
-  const liveLink = location.hash === "#w-tenderscope" ? "w-tenderscope" : "";
+  // A piece's own address (#w-<work>, as the address bar shows while reading it, e.g. #w-tenderscope or
+  // #w-the-chameleon) opens that piece, so a copied link leads to it, on a fresh visit or a reload.
+  const linkHere = location.hash.slice(1);
+  const liveLink = /^w-/.test(linkHere) && sections.some((s) => s.dataset.panel === linkHere) ? linkHere : "";
   // a reload stays wherever the reader was (the colour scheme still changes); a fresh visit starts as usual
   const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   const reloaded = nav && (nav.type === "reload" || nav.type === "back_forward");
