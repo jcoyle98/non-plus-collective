@@ -2803,3 +2803,9 @@ html:not(.phone) .eye.full .eye-full { right: 4.2rem; white-space: nowrap; }   /
 /* fullscreen: a zine's pages spread wider than the reading column: half-way between the column's width
    (45rem) and the full width less 5% of the window either side, centred */
 html:not(.phone) .eye.full .eye-panel .humanize-article:has(.zine-pages) { max-width: calc(22.5rem + 50% - 5vw); margin: 0 auto; }
+/* fullscreen: whatever is open sits in the middle of the window, up and down, unless it is longer than the
+   window, when it starts at the top and scrolls as usual (auto margins centre without cutting off the top) */
+html:not(.phone) .eye.full .eye-panel { display: flex; flex-direction: column; }
+html:not(.phone) .eye.full .eye-panel > .eye-section:not([hidden]) { margin-top: auto; margin-bottom: auto; flex: none; }
+html:not(.phone) .eye.full .eye-panel .humanize-article.music { width: min(45rem, 100%); margin: 0 auto; }
+html:not(.phone) .eye.full .eye-panel .humanize-article.music .bc-card { margin-left: 1.4rem; margin-right: 0; }
