@@ -42,7 +42,7 @@ def hz_article(p, back, author_at_foot=False, heading_id=None):
     if p["epigraph"]:
         lines = "<br>".join(writing.inline(l.strip()) for l in p["epigraph"].splitlines() if l.strip())
         epigraph = f'<blockquote class="epigraph"><p>{lines}</p></blockquote>\n'
-    kind = {"essay": "prose essay", "sequence": "verse sequence", "video": "video"}.get(p["kind"], "verse")
+    kind = {"essay": "prose essay", "sequence": "verse sequence", "video": "video", "pages": "pages"}.get(p["kind"], "verse")
     # with the author at the foot (Hurricane 2.0), the title and the author's name take the author's colour
     author_mark = f' data-author="{html.escape(p["author"], quote=True)}"' if author_at_foot else ""
     # several poems as one piece carry their dates under each poem, not at the foot

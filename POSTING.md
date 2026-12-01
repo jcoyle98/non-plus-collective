@@ -197,6 +197,23 @@ url: https://www.youtube.com/watch?v=XXXXXXXXXXX
 Only YouTube and Vimeo work, and the video must allow embedding. Never put video files in the repo; for
 anything else, ask an editor.
 
+### A zine (pictures of its pages)
+
+Start with `<pages>`, and give `pages:`, the name of the zine's folder in `static/images/zines/`. That folder
+holds one picture per page (or per spread), named in order: `01.jpg`, `02.jpg`, … The pages are shown one
+under another, each the width of the text. Any text after the header is set under them, like a poem.
+
+```
+<pages>
+Portal
+author: Andrew Cohen
+pages: portal
+
+```
+
+Make the pictures from the zine's PDF at about 1400 pixels wide, as JPEGs, so the whole zine stays a few
+megabytes. Never put the PDF itself in the repo. Name the folder after the piece's slug.
+
 ## Inside any text
 
 | Write | Get |

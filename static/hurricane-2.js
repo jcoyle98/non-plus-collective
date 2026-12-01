@@ -36,7 +36,7 @@
   // keep the box over the eye (a little above its centre), wherever the photograph's cropping puts it
   // the panel fits what it shows, so its right edge moves: the > arrow follows it
   // a cover arriving after the box has been fitted fits it again
-  panel.querySelectorAll(".bc-art").forEach((a) => a.addEventListener("load", () => edges()));
+  panel.querySelectorAll(".bc-art, .zine-page").forEach((a) => a.addEventListener("load", () => edges()));
   function edges() {
     if (panel.hidden) return;
     if (isPhone && !page.classList.contains("eye-framed")) {

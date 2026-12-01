@@ -2577,6 +2577,10 @@ body.humanize:has(main.eye) { background: #180826; color: var(--panel-fg, #fff);
   min-height: 120px;
 }
 .video-card { margin: 1rem 0; }
+/* a zine (<pages>): pictures of its pages, one under another, each the width of the text */
+.zine-pages { margin: 1rem 0; }
+.zine-page { display: block; width: 100%; height: auto; }
+.zine-page + .zine-page { margin-top: .8rem; }
 .video-card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; background: #000; }
 .bc-art { width: 9.5rem; height: 9.5rem; object-fit: cover; margin: -1.4rem 0 -1.4rem -1.4rem; display: block; }
 .bc-player { align-self: stretch; display: flex; align-items: center; padding: 0 .4rem; }

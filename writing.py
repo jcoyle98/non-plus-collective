@@ -14,7 +14,9 @@ A file starting with a <music> line is a track on Bandcamp, shown as a player ca
 track's page), "album:", "bandcamp:" (the track's number, from its embed code) and "art:" (a file in
 static/images/). A file starting with a <video> line is a video on YouTube or Vimeo: give "url:" (the
 video's own page); it is shown in the site's own frame, with any text after the header set below it as a
-poem. Otherwise pieces are poems unless the file starts with a <prose> line, or a <poems> line: several poems as one piece,
+poem. A file starting with a <pages> line is a zine or other work shown as pictures of its pages: give
+"pages:", the name of its folder in static/images/zines/, which holds one image per page (01.jpg, 02.jpg, …, in
+order); any text after the header is set below the pages, as a poem. Otherwise pieces are poems unless the file starts with a <prose> line, or a <poems> line: several poems as one piece,
 each beginning with a <title>...</title> line and optionally a <date>YYYY-MM-DD</date> line (set under it). Poems keep their line breaks and indentation
 (leading spaces indent; a long line wraps with its overflow indented under it); a blank line starts a stanza;
 "| text" centres a line; <annotation>...</annotation> sets a note flush right;
@@ -217,7 +219,7 @@ def render_sequence(body):
     return "\n".join(out)
 
 
-HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art")
+HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art", "pages")
 TAG_RE = {k: re.compile(rf"<{k}>(.*?)<[/\\\\]{k}>[ \t]*\n?", re.S) for k in ("subtitle", "epigraph")}
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 
@@ -263,6 +265,45 @@ def render_video(meta, body):
     return frame + ("\n" + render_poem(body) if body.strip() else "")
 
 
+ZINES = Path(__file__).resolve().parent / "static" / "images" / "zines"
+PAGE_TYPES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def image_size(path):
+    """(width, height) of a JPEG or PNG, read from its header, or None: so the page holds its place before the
+    picture arrives."""
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    i = 2
+    while data[:2] == b"\xff\xd8" and i + 9 < len(data):
+        if data[i] != 0xFF:
+            return None
+        marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + length
+    return None
+
+
+def render_pages(meta, body):
+    """A zine (or any work made of pages), as pictures of its pages one under another, each the width of the
+    text. The pages are the images in static/images/zines/<pages:>/, in the order of their names. Any text
+    after the header is set below them, as a poem."""
+    folder = meta.get("pages", "").strip().strip("/")
+    files = sorted(f for f in (ZINES / folder).iterdir() if f.suffix.lower() in PAGE_TYPES) if folder and (ZINES / folder).is_dir() else []
+    if not files:
+        print(f"  warning: no page images in static/images/zines/{folder}/")
+    imgs = []
+    for n, f in enumerate(files, 1):
+        size = image_size(f)
+        wh = f' width="{size[0]}" height="{size[1]}"' if size else ""
+        lazy = "" if n == 1 else ' loading="lazy"'
+        imgs.append(f'<img class="zine-page" src="/static/images/zines/{html.escape(folder)}/{html.escape(f.name)}"{wh} '
+                    f'alt="Page {n} of {len(files)}"{lazy}>')
+    return f'<figure class="zine-pages">{"".join(imgs)}</figure>' + ("\n" + render_poem(body) if body.strip() else "")
+
+
 def fmt_date(d):
     return f"{d.day} {d.strftime('%B %Y')}"
 
@@ -272,10 +313,10 @@ def parse_piece(path):
     lines, blank line, text."""
     text = read_text(path).strip()
     kind = "poem"
-    m = re.match(r"<(poems|poem|prose|music|video)>[ \t]*\n", text)
+    m = re.match(r"<(poems|poem|prose|music|video|pages)>[ \t]*\n", text)
     if m:
-        kind = {"poem": "poem", "prose": "essay", "poems": "sequence", "music": "music", "video": "video"}[m.group(1)]
-        text = re.sub(r"\n[ \t]*<[/\\](poems|poem|prose|music|video)>$", "", text[m.end():])
+        kind = {"poem": "poem", "prose": "essay", "poems": "sequence", "music": "music", "video": "video", "pages": "pages"}[m.group(1)]
+        text = re.sub(r"\n[ \t]*<[/\\](poems|poem|prose|music|video|pages)>$", "", text[m.end():])
     tags = {}
     for k, rx in TAG_RE.items():
         m2 = rx.search(text)
@@ -308,6 +349,7 @@ def parse_piece(path):
         "date": fmt_date(d) if d else "",
         "kind": kind,
         "html": render_music(meta, body) if kind == "music" else render_video(meta, body) if kind == "video" else
+                render_pages(meta, body) if kind == "pages" else
                 {"poem": render_poem, "essay": render_prose, "sequence": render_sequence}[kind](body),
         "example": path.name.startswith("_"),
         "subtitle": tags.get("subtitle", ""),
