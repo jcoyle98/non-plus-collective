@@ -1,0 +1,9 @@
+<music>
+Heart of Steel
+author: Jeremy Cohen
+link: https://boacvc.bandcamp.com/music
+url: https://jkahin.bandcamp.com/track/heart-of-steel-2
+album: https://jkahin.bandcamp.com/album/heart-of-steel
+bandcamp: 1891865611
+art: jeremy-cohen-heart-of-steel.jpg
+

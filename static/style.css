@@ -2584,12 +2584,14 @@ body.humanize:has(main.eye) { background: #180826; color: var(--panel-fg, #fff);
 .video-card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; background: #000; }
 .bc-art { width: 9.5rem; height: 9.5rem; object-fit: cover; margin: -1.4rem 0 -1.4rem -1.4rem; display: block; }
 .bc-player { align-self: stretch; display: flex; align-items: center; padding: 0 .4rem; }
+html:not(.phone) .bc-player { padding: 0; }   /* on a computer the player meets the cover and the buttons */
 .bc-player iframe { display: block; width: 100%; height: 120px; border: 0; }
 .bc-side { align-self: stretch; display: grid; grid-template-rows: 1fr 1fr 1fr; border-left: 1px dotted #fff; }
 .bc-side a {
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;   /* a label that wraps in a narrow cell ("Go to album") stays centred */
   font: 600 .74rem/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -2598,6 +2600,17 @@ body.humanize:has(main.eye) { background: #180826; color: var(--panel-fg, #fff);
 .bc-side a[aria-label] { font-size: 1.1rem; }
 @media (max-width: 640px) {
   .bc-card { grid-template-columns: 1fr; margin-left: 0; }
+  html:not(.phone) .bc-player { padding: 0 .4rem; }   /* stacked: the player keeps its space from the border */
+  .bc-art { margin: 0; width: 100%; height: auto; aspect-ratio: 1; }
+  .bc-side { grid-template-rows: none; grid-template-columns: 1fr 1fr 1fr; border-left: 0; border-top: 1px dotted #fff; min-height: 3rem; }
+  .bc-side a + a { border-top: 0; border-left: 1px dotted #fff; }
+}
+/* the card also stacks when its own column is narrow (a narrow window on a computer makes the reading box
+   narrow well before the window reaches 640px), so the player is never squeezed into a jumble */
+.humanize-article.music { container-type: inline-size; }
+@container (max-width: 32rem) {
+  .bc-card { grid-template-columns: 1fr; margin-left: 0; }
+  html:not(.phone) .bc-player { padding: 0 .4rem; }
   .bc-art { margin: 0; width: 100%; height: auto; aspect-ratio: 1; }
   .bc-side { grid-template-rows: none; grid-template-columns: 1fr 1fr 1fr; border-left: 0; border-top: 1px dotted #fff; min-height: 3rem; }
   .bc-side a + a { border-top: 0; border-left: 1px dotted #fff; }
