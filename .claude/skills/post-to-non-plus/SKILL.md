@@ -70,7 +70,8 @@ Check these quietly before anything else, and fix what you can:
 Posting work should only ever touch:
 - one new file in `content/archive/` per piece,
 - `config.json`, only to add a new author,
-- `static/images/`, only for a Bandcamp cover or a zine's pages (`static/images/zines/<slug>/`).
+- `static/images/`, only for a Bandcamp cover, a zine's pages (`static/images/zines/<slug>/`) or pictures in
+  prose (`static/images/pieces/<slug>/`).
 
 If the piece seems to need anything else (`build.py`, `templates/`, `static/*.js`, CSS, a video that isn't on
 YouTube or Vimeo, any other embed, a new layout), stop and tell them to ask an editor first (unless they
@@ -157,7 +158,7 @@ The text starts after exactly one blank line.
 - `link:` is `https://` + that author's Directory address, always the same one for every piece by them.
   Leave it out for an author in `unlinked` (no website).
 - `<subtitle>` is optional, e.g. `Originally published on Substack: [title](https://…)` for a reprint.
-- `date:` is optional and overrides the date in the file name.
+- `date:` is optional and overrides the date in the file name. `date: none` shows no date (the file name's date still orders the piece).
 
 ### Kinds of piece
 
@@ -166,6 +167,10 @@ The text starts after exactly one blank line.
   flush left (e.g. a closing italic note). Never hard-wrap long lines to fit a screen; the site wraps them.
 - **Prose** (`<prose>`): essays, stories, reviews. Blank lines separate paragraphs; a block of lines between
   `"""` lines is a block quote; `<poem>…</poem>` for quoted verse.
+  Pictures: `<image right 40%>slug/01.jpg</image>` before the word where one begins (`left`/`right`, the
+  text wraps round it; two together sit side by side; `center` on its own line between paragraphs), files in
+  `static/images/pieces/<slug>/` about 1000px wide, a few lines of text between pictures. Example:
+  `content/archive/2026-11-30-edge-of-the-real.txt`.
 - **Several poems as one piece** (`<poems>`): each begins `<title>…</title>`, optionally `<date>…</date>`.
 - **Bandcamp track** (`<music>`): no body. After `author:` and `link:` (the artist's `/music` page), give
   `url:` (the track page), `album:` (its album page), `bandcamp:` (the number after `track=` in Bandcamp's
