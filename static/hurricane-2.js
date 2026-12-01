@@ -131,6 +131,7 @@
     panel.hidden = !name;
     panel.scrollTop = 0;
     page.dataset.open = name;
+    if (typeof noteSeen === "function") noteSeen(name);   // every work opened counts as seen, however it was reached
     // a phone shows its first screen ("non plus", Featured) only until something is first opened; after that,
     // closing a panel leaves "non plus" with Work and Directory at the top
     if (name) opened = true;
@@ -143,9 +144,35 @@
     place();   // and the panel is fitted beside the title
   }
   // < and >: another work, chosen at random (never the one showing)
+  // < and > draw the next work at random, weighted against what has been seen recently. Each work's weight is
+  //   1 - 2^(-k / h)
+  // where k is how many works have been seen since it was last seen (never seen: weight 1) and h, the
+  // "half-life", is a quarter of the number of works, so it scales as the archive grows. The work on screen
+  // comes back with a 3% chance, so the same one can appear again, rarely. The history lives only in this page: a
+  // refresh starts it afresh. Works only: the featured piece is reached through "non plus".
+  const seenAt = new Map();   // work -> the count at which it was last seen
+  let seenCount = 0;
+  function noteSeen(name) {
+    if (works.includes(name)) seenAt.set(name, ++seenCount);
+  }
   function step() {
-    const others = works.filter((w) => w !== page.dataset.open);   // works only: the featured piece is reached through "non plus"
-    if (others.length) open(others[Math.floor(Math.random() * others.length)]);
+    if (!works.length) return;
+    const h = Math.max(1, works.length / 4);
+    const current = page.dataset.open;
+    const weights = works.map((w) => {
+      if (w === current) return 0;   // set below
+      if (!seenAt.has(w)) return 1;
+      const k = seenCount - seenAt.get(w);   // works seen since
+      return 1 - Math.pow(2, -k / h);
+    });
+    // the work on screen comes back with a 3% chance exactly
+    const others = weights.reduce((a, b) => a + b, 0);
+    const at = works.indexOf(current);
+    if (at >= 0) weights[at] = others > 0 ? others * 0.03 / 0.97 : 1;
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (i < works.length - 1 && (r -= weights[i]) > 0) i++;
+    open(works[i]);
   }
   page.addEventListener("click", (e) => {
     if (!e.target.closest(".eye-step")) return;
