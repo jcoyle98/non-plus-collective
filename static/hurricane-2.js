@@ -177,8 +177,8 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 
-  // every visit (and every reload) starts in the flow, on the newest featured piece (or else the newest work),
-  // whatever the address says
+  // a visit starts in the flow, on the newest featured piece (or else the newest work), whatever the address
+  // says
   // ...except a link made to share, which opens directly, phone or not: ?read=featured for the featured piece
   // (its only address: featured pieces are never reachable by name), or ?read=<work> for a work
   // (e.g. ?read=the-chameleon). The address is then tidied, so a reload starts fresh as usual.
@@ -187,8 +187,14 @@
     : wanted && works.includes("w-" + wanted) ? "w-" + wanted : "";
   // The live work also has a direct #w-tenderscope address, including on reload.
   const liveLink = location.hash === "#w-tenderscope" ? "w-tenderscope" : "";
-  const start = shared || liveLink || (isPhone ? "" : flow[0] || "");   // a phone starts on its first screen
-  if (shared || liveLink) opened = true;   // a phone shows Work and Directory at the top, not its first screen
+  // a reload stays wherever the reader was (the colour scheme still changes); a fresh visit starts as usual
+  const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  const reloaded = nav && (nav.type === "reload" || nav.type === "back_forward");
+  const here = location.hash.slice(1);
+  const stay = reloaded && here && sections.some((s) => s.dataset.panel === here) ? here : "";
+  // (a reload with nothing open stays with nothing open, rather than bringing back the featured piece)
+  const start = shared || liveLink || stay || (reloaded ? "" : isPhone ? "" : flow[0] || "");   // a phone starts on its first screen
+  if (shared || liveLink || stay || reloaded) opened = true;   // a phone shows Work and Directory at the top, not its first screen
   open(start, false);
   history.replaceState(null, "", location.pathname + (start ? `#${start}` : ""));
 
@@ -281,4 +287,22 @@
       : piece.querySelector(`a[data-fn="${a.dataset.fnBack}"]`);
     if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
   }, true);
+
+  // "fullscreen" (computers only): the box with the work fills the window; again, Escape, or leaving the work,
+  // puts it back
+  (function () {
+    const full = page.querySelector(".eye-full");
+    if (!full || isPhone) return;
+    const set = (on) => {
+      page.classList.toggle("full", on);
+      full.setAttribute("aria-pressed", String(on));
+      full.textContent = on ? "exit fullscreen" : "fullscreen";
+      if (!on) place();   // the box goes back beside "non plus"
+    };
+    full.addEventListener("click", (e) => { e.preventDefault(); set(!page.classList.contains("full")); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && page.classList.contains("full")) { e.stopImmediatePropagation(); set(false); } }, true);
+    // only a work (or the featured piece) has it: opening the Directory or the Work list leaves fullscreen
+    new MutationObserver(() => { if (!/^[wf]-/.test(page.dataset.open)) set(false); })
+      .observe(page, { attributes: true, attributeFilter: ["data-open"] });
+  })();
 })();
