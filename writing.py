@@ -142,7 +142,23 @@ def inline(text):
         return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{words}</a>'
 
     text = re.sub(r"\x00(\d+)\x00", link, text)
-    return re.sub(r"\x01(\d+)\x01", lambda m: images[int(m.group(1))], text)
+    text = re.sub(r"\x01(\d+)\x01", lambda m: images[int(m.group(1))], text)
+    return PAIR_RE.sub(same_height, text)
+
+
+PAIR_RE = re.compile(r'(<img class="inset (left|right)"[^>]* width="(\d+)" height="(\d+)"[^>]*>)(<img class="inset \2"[^>]*>)')
+
+
+def same_height(m):
+    """Two pictures side by side (a pair) take the first's shape, the second trimmed a little if need be, so
+    that at the same width they stand the same height."""
+    shape = f"aspect-ratio:{m.group(3)}/{m.group(4)};object-fit:cover"   # both alike, frames included
+
+    def shaped(img):
+        if ' style="' in img:
+            return img.replace(' style="', f' style="{shape};', 1)
+        return img.replace("<img ", f'<img style="{shape}" ', 1)
+    return shaped(m.group(1)) + shaped(m.group(5))
 
 
 def blocks(text):
