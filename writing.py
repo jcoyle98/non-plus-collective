@@ -146,19 +146,26 @@ def inline(text):
     return PAIR_RE.sub(same_height, text)
 
 
-PAIR_RE = re.compile(r'(<img class="inset (left|right)"[^>]* width="(\d+)" height="(\d+)"[^>]*>)(<img class="inset \2"[^>]*>)')
+PAIR_RE = re.compile(r'(<img class="inset (left|right)"[^>]*>)(<img class="inset \2"[^>]*>)')
+SIZE_RE = re.compile(r' width="(\d+)" height="(\d+)"')
+WIDTH_RE = re.compile(r'--w:(\d+)%')
 
 
 def same_height(m):
-    """Two pictures side by side (a pair) take the first's shape, the second trimmed a little if need be, so
-    that at the same width they stand the same height."""
-    shape = f"aspect-ratio:{m.group(3)}/{m.group(4)};object-fit:cover"   # both alike, frames included
-
-    def shaped(img):
-        if ' style="' in img:
-            return img.replace(' style="', f' style="{shape};', 1)
-        return img.replace("<img ", f'<img style="{shape}" ', 1)
-    return shaped(m.group(1)) + shaped(m.group(5))
+    """Two pictures side by side (a pair) stand the same height: the room the two take together (the sum of their
+    widths) is shared between them in proportion to their shapes, after their frames (.3rem each side) and the
+    gap between them (.6rem), so neither is cropped."""
+    imgs = [m.group(1), m.group(3)]
+    sizes, widths = [SIZE_RE.search(i) for i in imgs], [WIDTH_RE.search(i) for i in imgs]
+    if not all(sizes):
+        return m.group(0)
+    total = sum(int(w.group(1)) if w else 50 for w in widths)
+    shapes = [int(sz.group(1)) / int(sz.group(2)) for sz in sizes]
+    out = []
+    for img, shape in zip(imgs, shapes):
+        share = f"--w:calc(({total}% - 1.8rem) * {shape / sum(shapes):.4f} + .6rem)"
+        out.append(WIDTH_RE.sub(share, img) if WIDTH_RE.search(img) else img.replace("<img ", f'<img style="{share}" ', 1))
+    return "".join(out)
 
 
 def blocks(text):
