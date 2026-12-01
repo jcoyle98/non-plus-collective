@@ -70,7 +70,7 @@ Check these quietly before anything else, and fix what you can:
 Posting work should only ever touch:
 - one new file in `content/archive/` per piece,
 - `config.json`, only to add a new author,
-- `static/images/`, only for a Bandcamp cover.
+- `static/images/`, only for a Bandcamp cover or a zine's pages (`static/images/zines/<slug>/`).
 
 If the piece seems to need anything else (`build.py`, `templates/`, `static/*.js`, CSS, a video that isn't on
 YouTube or Vimeo, any other embed, a new layout), stop and tell them to ask an editor first (unless they
@@ -141,7 +141,7 @@ Name: `YYYY-MM-DD-slug.txt`, UTF-8.
 ### Header
 
 ```
-<prose>                       ← only for prose / several poems / music / video; nothing for a single poem
+<prose>                       ← only for prose / several poems / music / video / zine; nothing for a single poem
 Title of the Piece
 author: Nathan Johnson
 link: https://naterthought.com
@@ -175,6 +175,11 @@ The text starts after exactly one blank line.
 - **Video** (`<video>`): after `author:` and `link:`, give `url:`, the video's own YouTube or Vimeo page. It
   plays in a 16:9 frame, only while its work is open. Any text after the header is set under it as a poem.
   Nothing else can be embedded, and video files never go in the repo.
+- **Zine** (`<pages>`): a work made of pages, shown as pictures of them one under another. After `author:`
+  (and `link:` if they have one), give `pages:`, its folder in `static/images/zines/` (name it after the slug),
+  holding one JPEG per page or spread named in order (`01.jpg`, `02.jpg`, …). Make them from the PDF at about
+  1400px wide so the whole zine is a few MB; never put the PDF itself in the repo. Any text after the header
+  is set under the pages as a poem. Example: `content/archive/2025-01-24-portal.txt`.
 
 ### Inside the text
 

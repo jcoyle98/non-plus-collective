@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from writing import video_embed  # noqa: E402  (the site's own reading of a video address)
-KINDS = {"<prose>", "<poems>", "<music>", "<video>"}
+KINDS = {"<prose>", "<poems>", "<music>", "<video>", "<pages>"}
 NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.txt$")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -94,6 +94,10 @@ def main():
             art = fields.get("art")
             if art and not (ROOT / "static" / "images" / art).exists():
                 problems.append(f"{where}: the cover static/images/{art} is missing")
+        elif kind == "<pages>":
+            folder = ROOT / "static" / "images" / "zines" / fields.get("pages", "").strip().strip("/")
+            if not fields.get("pages") or not any(folder.glob("*.jpg")):
+                problems.append(f"{where}: a zine needs a pages: line naming its folder of page images in static/images/zines/")
         elif kind == "<video>":
             if not video_embed(fields.get("url", "")):
                 problems.append(f"{where}: a video needs a url: line with its YouTube or Vimeo page")
