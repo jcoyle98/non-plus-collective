@@ -2809,3 +2809,20 @@ html:not(.phone) .eye.full .eye-panel { display: flex; flex-direction: column; }
 html:not(.phone) .eye.full .eye-panel > .eye-section:not([hidden]) { margin-top: auto; margin-bottom: auto; flex: none; }
 html:not(.phone) .eye.full .eye-panel .humanize-article.music { width: min(45rem, 100%); margin: 0 auto; }
 html:not(.phone) .eye.full .eye-panel .humanize-article.music .bc-card { margin-left: 1.4rem; margin-right: 0; }
+
+/* pictures in a piece's text (writing.py's <image>): framed, as in the author's layout, in the colour scheme's light colour, set to one side
+   with the text wrapping around, or alone and centred; side by side when two are written together; a picture never starts beside one on the other side.
+   On phones each takes the whole width of the column. */
+.humanize-article img.inset { display: block; box-sizing: border-box; width: var(--w, 50%); height: auto; border: .3rem solid var(--scheme-light, #000); text-indent: 0; }   /* the frame takes the colour scheme's light colour, as the arrows do */
+.humanize-article img.inset.right { float: right; clear: both; margin: .35rem 0 .6rem 1.1rem; }
+.humanize-article img.inset.left { float: left; clear: both; margin: .35rem 1.1rem .6rem 0; }
+/* two written together on the same side sit side by side, a little apart */
+.humanize-article img.inset.left + img.inset.left, .humanize-article img.inset.right + img.inset.right { clear: none; }
+html:not(.phone) .humanize-article img.inset.left:has(+ img.inset.left) { margin-right: .6rem; }
+html:not(.phone) .humanize-article img.inset.right:has(+ img.inset.right) { margin-left: .6rem; }
+.humanize-article p.pic { text-indent: 0; margin: 1.55em 0 1.5rem;   /* one line of space above */ clear: both; }
+.humanize-article p.pic img.inset { margin: 0 auto; }
+.humanize-article .footnote { clear: both; }
+html.phone .humanize-article img.inset { float: none; width: 100%; margin: 1rem 0; }
+.humanize-article:has(img.inset) { container-type: inline-size; }   /* a narrow column (a phone, a narrow window): full width */
+@container (max-width: 520px) { html .humanize-article img.inset.inset { float: none; width: 100%; margin: 1rem 0; } }

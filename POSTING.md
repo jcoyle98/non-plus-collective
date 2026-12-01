@@ -84,7 +84,7 @@ The text starts after one blank line…
 | `author:` | yes | Exactly as in the Directory. |
 | `link:` | if they have a site | The author's own site; their name links to it. Leave it out if they're in `unlinked`. |
 | `<subtitle>…</subtitle>` | no | Italic line under the title, e.g. `Originally published on Substack: [title](https://…)`. |
-| `date:` | no | Overrides the date in the file name: `date: 2026-11-04`. |
+| `date:` | no | Overrides the date in the file name: `date: 2026-11-04`. `date: none` shows no date (the file name's date still orders it). |
 
 Then **one blank line**, then the text.
 
@@ -134,6 +134,14 @@ Verse quoted inside prose
     keeps its lines, as in a poem file.
 </poem>
 ```
+
+**Pictures in prose.** Put the pictures in `static/images/pieces/<slug>/` (`01.jpg`, `02.jpg`, …, about 1000px
+wide), then write `<image right 40%>slug/01.jpg</image>` just before the word where the picture should begin.
+It sits to the right (or `left`) of the text, which wraps around it, at that share of the column's width, in a
+frame of the colour scheme's light colour. Two written together sit side by side. A picture on its own line,
+between paragraphs, as `<image center 66%>slug/13.jpg</image>`, is set alone and centred. On phones every
+picture takes the whole width. Leave a few lines of text between one picture and the next. Example:
+`content/archive/2026-11-30-edge-of-the-real.txt`.
 
 ### Several poems as one piece
 

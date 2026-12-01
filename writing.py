@@ -24,6 +24,10 @@ each beginning with a <title>...</title> line and optionally a <date>YYYY-MM-DD<
 paragraph (set like a book: justified, first lines indented); \"\"\"...\"\"\" is a block quote and <poem>...</poem>
 a passage of verse. Anywhere: *italic*, **bold**, [words](https://address) for a link, <sanskrit>SLP1</sanskrit> (Devanagari),
 <epigraph>...</epigraph>. Footnotes: [^1] where the mark goes, and a paragraph "[^1]: the note" at the end.
+Pictures in the text: <image right 50%>folder/01.jpg</image> (a file in static/images/pieces/), at the word where it
+should begin, set to the right (or left) of the text, which wraps around it, at that share of the column's width (two
+written together sit side by side); on
+its own as a paragraph, <image center 66%>...</image> sets it alone, centred. On phones each takes the whole width.
 
 A file whose name starts with "_" is an example: shown on Humanize 2.0 (a design page) to demonstrate the
 format, and left out of everything else.
@@ -92,6 +96,23 @@ def read_text(path):
 
 LINK_RE = re.compile(r"\[([^\]^][^\]]*)\]\((https?://[^)\s]+|mailto:[^)\s]+)\)")
 NOTE_REF_RE = re.compile(r"\[\^(\w+)\](?!:)")
+IMAGE_RE = re.compile(r"<image(?:\s+(left|right|center))?(?:\s+(\d{1,3})%)?\s*>\s*([\w./-]+?)\s*<[/\\]image>")
+PIECE_IMAGES = Path(__file__).resolve().parent / "static" / "images" / "pieces"
+
+
+def image_tag(m):
+    """<image right 50%>folder/01.jpg</image>: a picture the text wraps around (see the top of this file)."""
+    side, width, src = m.group(1) or "center", m.group(2), m.group(3)
+    if ".." in src.split("/"):
+        return ""
+    path = PIECE_IMAGES / src
+    size = image_size(path) if path.is_file() else None
+    if not size:
+        print(f"  warning: no picture at static/images/pieces/{src}")
+    wh = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    style = f' style="--w:{min(int(width), 100)}%"' if width else ""
+    return (f'<img class="inset {side}" src="/static/images/pieces/{html.escape(src, quote=True)}"{wh}{style} '
+            f'alt="" loading="lazy">')
 
 
 def inline(text):
@@ -103,6 +124,13 @@ def inline(text):
         links.append((m.group(1), m.group(2)))
         return f"\x00{len(links) - 1}\x00"
 
+    images = []
+
+    def keep_image(m):
+        images.append(image_tag(m))
+        return f"\x01{len(images) - 1}\x01"
+
+    text = IMAGE_RE.sub(keep_image, text)
     text = LINK_RE.sub(keep, text)
     text = re.sub(r"\*\*(\S(?:.*?\S)?)\*\*", r"<strong>\1</strong>", html.escape(text))
     text = re.sub(r"\*(\S(?:.*?\S)?)\*", r"<em>\1</em>", text)
@@ -113,7 +141,8 @@ def inline(text):
         words = re.sub(r"\*(\S(?:.*?\S)?)\*", r"<em>\1</em>", html.escape(words))
         return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{words}</a>'
 
-    return re.sub(r"\x00(\d+)\x00", link, text)
+    text = re.sub(r"\x00(\d+)\x00", link, text)
+    return re.sub(r"\x01(\d+)\x01", lambda m: images[int(m.group(1))], text)
 
 
 def blocks(text):
@@ -159,6 +188,8 @@ def render_paragraphs(text, continues=False):
             paragraphs.append(f'<p class="footnote" id="fn-{note.group(1)}" data-fn-note="{note.group(1)}">'
                               f'<span class="fn-num">{note.group(1)}</span> {inline(note.group(2))} '
                               f'<a class="fn-back" href="#fnref-{note.group(1)}" data-fn-back="{note.group(1)}">&#8617;&#xFE0E;</a></p>')
+        elif IMAGE_RE.fullmatch(b):  # a picture on its own, between paragraphs
+            paragraphs.append(f'<p class="pic">{inline(b)}</p>')
         elif b.startswith("|"):  # "| text" = centered paragraph
             paragraphs.append(f'<p class="center">{inline(b[1:].strip())}</p>')
         elif i == 0 and continues:
@@ -310,7 +341,7 @@ def fmt_date(d):
 
 def parse_piece(path):
     """A piece file: optional <poem> or <prose> line, title line, optional "date:", "author:" and "link:"
-    lines, blank line, text."""
+    lines ("date: none" shows no date), blank line, text."""
     text = read_text(path).strip()
     kind = "poem"
     m = re.match(r"<(poems|poem|prose|music|video|pages)>[ \t]*\n", text)
@@ -335,7 +366,8 @@ def parse_piece(path):
             print(f"  warning: {path.name}: ignoring header line {line!r}")
     name = path.stem.lstrip("_")
     m = DATE_PREFIX_RE.match(name)
-    when = meta.get("date") or (m and m.group(1))
+    undated = meta.get("date", "").lower() == "none"   # "date: none": no date shown (the file name's still orders it)
+    when = (None if undated else meta.get("date")) or (m and m.group(1))
     d = date.fromisoformat(when) if when else None
     rendered_title = inline(title.strip())
     plain_title = html.unescape(re.sub(r"</?(?:em|strong)>", "", rendered_title))
@@ -346,7 +378,7 @@ def parse_piece(path):
         "author": meta.get("author", ""),
         "author_url": meta.get("link", ""),
         "when": d,
-        "date": fmt_date(d) if d else "",
+        "date": fmt_date(d) if d and not undated else "",
         "kind": kind,
         "html": render_music(meta, body) if kind == "music" else render_video(meta, body) if kind == "video" else
                 render_pages(meta, body) if kind == "pages" else

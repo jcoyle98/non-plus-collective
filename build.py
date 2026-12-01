@@ -262,7 +262,7 @@ def build():
     archive_list = "\n".join(   # the one-page draft's Archive section: each title links to the piece's own page
         f'<li class="sd-entry"><a class="sd-entry-link" href="archive/{p["slug"]}/">'
         f'<span class="sd-title">{p["title_html"]}</span>'
-        f'<span class="sd-meta">{html.escape(p["author"])} · {html.escape(p["date"])}</span></a></li>'
+        f'<span class="sd-meta">{html.escape(p["author"])}{" · " + html.escape(p["date"]) if p["date"] else ""}</span></a></li>'
         for p in archive
     )
 
@@ -272,7 +272,7 @@ def build():
     archive_pieces = "\n".join(   # ...and the pieces themselves, one after another
         f'<article class="sd-section ar-piece" id="piece-{p["slug"]}" aria-labelledby="h-{p["slug"]}">\n'
         f'<h2 id="h-{p["slug"]}">{p["title_html"]}</h2>\n'
-        f'<p class="sd-byline">{html.escape(p["author"])} · {html.escape(p["date"])}</p>\n'
+        f'<p class="sd-byline">{html.escape(p["author"])}{" · " + html.escape(p["date"]) if p["date"] else ""}</p>\n'
         f'<div class="sd-text">\n' + piece_html(p) + "\n</div>\n</article>"
         for p in archive
     )
@@ -321,7 +321,7 @@ def build():
         write(f"humanize/works/{p['slug']}", "Humanize", p["title"], lambda root, p=p: render(
             "humanize-page.html", root=root, humanize_background=render("humanize-background.html", root=root),
             title=p["title_html"],
-            byline=f'<p class="humanize-byline">{html.escape(p["author"])} · {html.escape(p["date"])}</p>',
+            byline=f'<p class="humanize-byline">{html.escape(p["author"])}{" · " + html.escape(p["date"]) if p["date"] else ""}</p>',
             body=piece_html(p), directory_current="",
             back_link=f'<p class="humanize-back"><a href="{root}humanize/#humanize-works-heading">all works</a></p>',
         ), [])

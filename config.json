@@ -11,7 +11,8 @@
     "cowamusic.bandcamp.com",
     "theory.stanford.edu/~tgt/",
     "fold0971.bandcamp.com/music",
-    "en.wikipedia.org/wiki/HTTP_404"
+    "en.wikipedia.org/wiki/HTTP_404",
+    "boacvc.bandcamp.com/music"
   ],
   "palettes": [
     {
@@ -146,7 +147,8 @@
     "cowamusic.bandcamp.com": "CO/WA",
     "theory.stanford.edu/~tgt/": "~tgt",
     "fold0971.bandcamp.com/music": "fold0971",
-    "en.wikipedia.org/wiki/HTTP_404": "Mephisto"
+    "en.wikipedia.org/wiki/HTTP_404": "Mephisto",
+    "boacvc.bandcamp.com/music": "Jeremy Cohen"
   },
   "unlinked": [
     "Franck G Bessone",
