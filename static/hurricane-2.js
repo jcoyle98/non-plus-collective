@@ -145,9 +145,9 @@
   }
   // < and >: another work, chosen at random (never the one showing)
   // < and > draw the next work at random, weighted against what has been seen recently. Each work's weight is
-  //   1 - 2^(-k / h)
+  //   1 - e^(-k / h)
   // where k is how many works have been seen since it was last seen (never seen: weight 1) and h, the
-  // "half-life", is a quarter of the number of works, so it scales as the archive grows. The work on screen
+  // recovery time (after h other works a work is back to about 63%), is a quarter of the number of works, so it scales as the archive grows. The work on screen
   // comes back with a 3% chance, so the same one can appear again, rarely. The history lives only in this page: a
   // refresh starts it afresh. Works only: the featured piece is reached through "non plus".
   const seenAt = new Map();   // work -> the count at which it was last seen
@@ -163,7 +163,7 @@
       if (w === current) return 0;   // set below
       if (!seenAt.has(w)) return 1;
       const k = seenCount - seenAt.get(w);   // works seen since
-      return 1 - Math.pow(2, -k / h);
+      return 1 - Math.exp(-k / h);
     });
     // the work on screen comes back with a 3% chance exactly
     const others = weights.reduce((a, b) => a + b, 0);
