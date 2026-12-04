@@ -232,11 +232,17 @@ def build():
 
     # featured: several works as one article under a title of their own (content/featured/); in the flow only
     featured = writing.load_featured(ROOT / "content" / "featured", pieces)
+    def feat_body(f):
+        """A featured piece: its title over its works; or, when it is a single work, simply that work as it
+        always appears (its own title, its date and author at the foot), so the title isn't shown twice."""
+        if len(f["works"]) == 1:
+            p = f["works"][0]
+            return hz_article(p, "", author_at_foot=True, heading_id="hz-f-" + f["slug"])
+        return (f'<article class="humanize-article featured">\n<header><h2 class="hz-piece-title feat-title"{feat_author(f)}>{html.escape(f["title"])}</h2></header>\n'
+                + "\n".join(feat_part(f, p) for p in f["works"]) + "\n</article>")
+
     eye_featured = "\n".join(
-        f'<section class="eye-section hz-reading" data-panel="f-{f["slug"]}" hidden>\n'
-        f'<article class="humanize-article featured">\n<header><h2 class="hz-piece-title feat-title"{feat_author(f)}>{html.escape(f["title"])}</h2></header>\n'
-        + "\n".join(feat_part(f, p) for p in f["works"])
-        + "\n</article>\n</section>"
+        f'<section class="eye-section hz-reading" data-panel="f-{f["slug"]}" hidden>\n' + feat_body(f) + "\n</section>"
         for f in featured
     )
     eye_pieces = render("tenderscope.html") + "\n\n" + "\n".join(
