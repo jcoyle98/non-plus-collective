@@ -132,10 +132,10 @@
     panel.scrollTop = 0;
     page.dataset.open = name;
     if (typeof noteSeen === "function") noteSeen(name);   // every work opened counts as seen, however it was reached
-    // a phone shows its first screen ("non plus", Featured) only until something is first opened; after that,
-    // closing a panel leaves "non plus" with Work and Directory at the top
+    // a phone with nothing open shows "non plus" with Work and Directory in the middle of the screen, on the
+    // first visit, after a reload and after closing a panel alike
     if (name) opened = true;
-    page.toggleAttribute("data-intro", isPhone && !name && !opened);
+    page.toggleAttribute("data-intro", isPhone && !name);
     page.querySelectorAll(".eye-menu a").forEach((a) => {
       const on = name === a.dataset.open;   // "Work" is lit only for the list, not in the flow
       a.toggleAttribute("aria-current", on);
@@ -227,7 +227,7 @@
   const stay = reloaded && here && sections.some((s) => s.dataset.panel === here) ? here : "";
   // (a reload with nothing open stays with nothing open, rather than bringing back the featured piece)
   const start = shared || liveLink || stay || (reloaded ? "" : isPhone ? "" : flow[0] || "");   // a phone starts on its first screen
-  if (shared || liveLink || stay || reloaded) opened = true;   // a phone shows Work and Directory at the top, not its first screen
+  if (shared || liveLink || stay || reloaded) opened = true;
   open(start, false);
   history.replaceState(null, "", location.pathname + (start ? `#${start}` : ""));
 

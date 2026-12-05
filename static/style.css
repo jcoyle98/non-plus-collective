@@ -2708,7 +2708,7 @@ body.humanize:has(main.eye) { transition: background-color .4s; }
 
 /* phones open on "non plus" with only "Featured" under it, in the middle of the screen; once anything is open
    it is the usual phone layout: "non plus" at the top, Work and Directory under it */
-/* phones open on "non plus" with Work and Directory under it, in the middle of the screen ("Featured" is no
+/* phones show "non plus" with Work and Directory under it in the middle of the screen whenever nothing is open ("Featured" is no
    longer offered: the featured piece is reached by its link, ?read=featured, and by tapping "non plus") */
 .eye-menu .eye-featured, html.phone .eye .eye-menu a.eye-featured { display: none !important; }
 html.phone .eye[data-intro] .eye-boxes { top: 50% !important; transform: translateY(-50%); }
