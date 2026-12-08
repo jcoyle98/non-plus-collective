@@ -273,7 +273,7 @@ def render_sequence(body):
     return "\n".join(out)
 
 
-HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art", "pages", "formerly")
+HEADER_KEYS = ("date", "author", "link", "url", "album", "bandcamp", "art", "pages", "formerly", "archived")
 TAG_RE = {k: re.compile(rf"<{k}>(.*?)<[/\\\\]{k}>[ \t]*\n?", re.S) for k in ("subtitle", "epigraph")}
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 
@@ -409,6 +409,7 @@ def parse_piece(path):
                 {"poem": render_poem, "essay": render_prose, "sequence": render_sequence}[kind](body),
         "formerly": meta.get("formerly", "").replace(",", " ").split(),   # its old addresses, which forward to it
         "example": path.name.startswith("_"),
+        "archived": meta.get("archived", "").lower() in ("yes", "true"),   # "archived: yes": kept, by its link, but off the Work list
         "subtitle": tags.get("subtitle", ""),
         "epigraph": tags.get("epigraph", ""),
     }

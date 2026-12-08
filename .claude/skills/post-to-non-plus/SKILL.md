@@ -159,6 +159,7 @@ The text starts after exactly one blank line.
   Leave it out for an author in `unlinked` (no website).
 - `<subtitle>` is optional, e.g. `Originally published on Substack: [title](https://…)` for a reprint.
 - `date:` is optional and overrides the date in the file name. `date: none` shows no date (the file name's date still orders the piece).
+- `archived: yes` keeps a piece at its link but off the Work list (see section 4).
 - `formerly:` is for a retitle that also changes the address: rename the file (and any `static/images/pieces/` folder) to the new slug and give the old slug here (`formerly: edge-of-the-real`), so old links forward to it. A retitle that keeps the address just changes the title line.
 
 ### Kinds of piece
@@ -207,6 +208,9 @@ The full format, with every rule, is in `writing.py`; read it if anything is unc
 
 - **Take down** only when explicitly asked: `git mv content/archive/<file> content/withdrawn/` (it's kept,
   not deleted). To restore, move it back unchanged.
+- **Archive** (keep it on the site but off the Work list) only when asked: add `archived: yes` under its
+  `link:` (or `author:`) line. It still opens at `?read=<slug>`, but isn't listed or shuffled by < and >.
+  Remove the line to list it again.
 - **Fixes** (a typo, a retitle) touch only the requested thing, in that one file. If the piece is someone
   else's, make sure the request really comes from them or an editor.
 - **Featured** (`content/featured/`) is John's call. Don't change it unless he asks.

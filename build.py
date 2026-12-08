@@ -212,7 +212,8 @@ def build():
     alpha = lambda t: re.sub(r"^\W+", "", t).lower()   # ignoring an opening quotation mark and the like
     # every work, tenderscope (the live work) included, by author and then title, with a little space between
     # authors; a leading mark ("~" in "~tgt", an opening quotation mark) is ignored in the order
-    listed = [{"slug": p["slug"], "author": p["author"], "title": p["title"], "title_html": p["title_html"]} for p in hz_archive]
+    listed = [{"slug": p["slug"], "author": p["author"], "title": p["title"], "title_html": p["title_html"]}
+              for p in hz_archive if not p["archived"]]   # an archived work keeps its page and link, but isn't listed
     listed.append({"slug": "tenderscope", "author": "~tgt", "title": "tenderscope", "title_html": "tenderscope"})
     by_author = sorted(listed, key=lambda p: (alpha(p["author"]), alpha(p["title"])))
     next_author = ' class="next-author"'
@@ -246,7 +247,7 @@ def build():
         for f in featured
     )
     eye_pieces = render("tenderscope.html") + "\n\n" + "\n".join(
-        f'<section class="eye-section hz-reading" data-panel="w-{p["slug"]}"{formerly(p)} hidden>\n'
+        f'<section class="eye-section hz-reading" data-panel="w-{p["slug"]}"{formerly(p)}{" data-archived" if p["archived"] else ""} hidden>\n'
         + hz_article(p, "", author_at_foot=True) + "\n</section>"
         for p in hz_archive
     )

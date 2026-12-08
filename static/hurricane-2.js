@@ -106,7 +106,8 @@
   // open one panel (or none); the address follows (#directory, #work, #w-<work>), so back and forward work
   // the works, newest first. The site opens on the newest, in the "flow": a work with < and > for another,
   // at random. "Work" in the menu opens the list of every work, by title.
-  const works = sections.filter((s) => s.dataset.panel.startsWith("w-")).map((s) => s.dataset.panel);
+  // (an archived work, "archived: yes" in its file, opens only by its link: never in the list or the shuffle)
+  const works = sections.filter((s) => s.dataset.panel.startsWith("w-") && !s.hasAttribute("data-archived")).map((s) => s.dataset.panel);
   // the site opens on the newest featured piece (several works as one); < and > then go through the works at
   // random, and "non plus" brings the featured piece back. It is never in the Work list or the shuffle.
   const featured = sections.filter((s) => s.dataset.panel.startsWith("f-")).map((s) => s.dataset.panel);
@@ -215,7 +216,7 @@
   const asked = new URLSearchParams(location.search).get("read");
   const wanted = asked && asked !== "featured" ? current("w-" + asked).slice(2) : asked;
   const shared = wanted === "featured" ? flow[0]
-    : wanted && works.includes("w-" + wanted) ? "w-" + wanted : "";
+    : wanted && sections.some((s) => s.dataset.panel === "w-" + wanted) ? "w-" + wanted : "";   // archived works too
   // A piece's own address (#w-<work>, as the address bar shows while reading it, e.g. #w-tenderscope or
   // #w-the-chameleon) opens that piece, so a copied link leads to it, on a fresh visit or a reload.
   const linkHere = current(location.hash.slice(1));

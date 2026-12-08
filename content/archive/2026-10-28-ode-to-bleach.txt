@@ -1,6 +1,7 @@
 Ode to bleach
 author: Nathan Johnson
 link: https://naterthought.com
+archived: yes
 
 what makes the beach sandy
 what forces of nature puts a pebble in my shoe

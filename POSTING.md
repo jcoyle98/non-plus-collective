@@ -86,6 +86,7 @@ The text starts after one blank line…
 | `<subtitle>…</subtitle>` | no | Italic line under the title, e.g. `Originally published on Substack: [title](https://…)`. |
 | `date:` | no | Overrides the date in the file name: `date: 2026-11-04`. `date: none` shows no date (the file name's date still orders it). |
 | `formerly:` | no | A retitled piece's old address(es), e.g. `formerly: edge-of-the-real`: links to the old name lead to it. |
+| `archived:` | no | `archived: yes` keeps the piece on the site, at its own link (`?read=<slug>`), but off the Work list and out of the < > shuffle. Remove the line to list it again. |
 
 Then **one blank line**, then the text.
 
