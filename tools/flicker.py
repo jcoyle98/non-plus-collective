@@ -29,6 +29,9 @@ EXTRAS = [
     ("static/images/720823156_18561111739067497_8469273870620942780_n.jpg", "Open-pit mine. Source and licence not recorded."),
     ("static/images/834437431_18596077765064071_3630667906937843086_n.jpg", "Refinery. Source and licence not recorded."),
 ]
+# Plates of Roman stage masks from Francesco de' Ficoroni's book (Rome: Antonio de' Rossi, 1736), in tools/source/ficoroni/
+FICORONI = "Roman stage mask. Francesco de' Ficoroni, printed in Rome by Antonio de' Rossi, 1736. Public domain"
+EXTRAS += [(str(p.relative_to(ROOT)), FICORONI) for p in sorted((ROOT / "tools" / "source" / "ficoroni").glob("*.jpg"))]
 
 
 def credit(img):
